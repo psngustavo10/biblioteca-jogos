@@ -1,1265 +1,1027 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Biblioteca de Jogos & Fila de Zeramento</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonte Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        gamer: {
-                            bg: '#0b0e14',
-                            card: '#131823',
-                            cardHover: '#1a2130',
-                            border: '#232c3d',
-                            accent: '#6366f1',
-                            accentHover: '#4f46e5',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #0b0e14;
-            color: #e2e8f0;
-            font-family: 'Inter', sans-serif;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0b0e14;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #232c3d;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #334155;
-        }
-        /* Tier badge styles */
-        .tier-sp { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; box-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
-        .tier-s  { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; box-shadow: 0 0 10px rgba(139, 92, 246, 0.3); }
-        .tier-a  { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: #fff; }
-        .tier-b  { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-        .tier-c  { background: linear-gradient(135deg, #64748b, #475569); color: #fff; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Minha Biblioteca de Jogos & Fila Anti-Tédio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #26354d;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #eab308;
+      --danger: #ef4444;
+      --purple: #a855f7;
+    }
 
-        /* Fade in animation */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-    </style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+      line-height: 1.4;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-warning { background: var(--warning); color: #1c1917; }
+    .btn-purple { background: var(--purple); color: #faf5ff; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-ok { background: var(--success); }
+    .dot-off { background: var(--danger); }
+
+    main {
+      max-width: 1100px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+
+    .progress-banner {
+      display: none;
+      background: #172554;
+      border: 1px solid #3b82f6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    input, select, textarea {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease;
+    }
+    .game-card:hover { border-color: #475569; }
+
+    .cover-wrap {
+      width: 100%;
+      height: 150px;
+      background: #0b1120;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cover-placeholder {
+      color: #475569;
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 10px;
+    }
+    .tier-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .tier-S\+ { color: #facc15; border-color: #facc15; }
+    .tier-S { color: #fb923c; border-color: #fb923c; }
+    .tier-A { color: #38bdf8; border-color: #38bdf8; }
+    .tier-B { color: #4ade80; border-color: #4ade80; }
+    .tier-C { color: #94a3b8; border-color: #94a3b8; }
+
+    .score-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.88);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-title { font-size: 0.98rem; font-weight: 700; }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .card-notes {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-card .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .modal-header h2 { font-size: 1.05rem; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .search-results {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0f172a;
+      display: none;
+    }
+    .search-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--card-hover); }
+    .search-item img { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; background: #1e293b; }
+    .search-item .info { font-size: 0.8rem; }
+    .search-item .sub { font-size: 0.72rem; color: var(--muted); }
+
+    .empty {
+      text-align: center;
+      padding: 30px 14px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .games-grid { grid-template-columns: 1fr; }
+      .header-actions { width: 100%; }
+      .header-actions button { flex: 1; justify-content: center; }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body>
 
-    <!-- Header -->
-    <header class="sticky top-0 z-30 bg-[#0b0e14]/95 backdrop-blur-md border-b border-gamer-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-base sm:text-xl font-bold text-white tracking-tight leading-tight">Minha Biblioteca de Jogos &amp; Fila de Zeramento</h1>
-                    <p class="text-[11px] sm:text-xs text-slate-400">RAWG API Integrada • Fila Anti-Tédio • Offline via LocalStorage</p>
-                </div>
-            </div>
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>Minha Biblioteca &amp; Fila Anti-Tédio</h1>
+      <p id="subtitleInfo">Carregando biblioteca...</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-warning" onclick="openApiModal()">
+        <span id="apiDot" class="dot dot-off"></span>
+        Configurações (API Key)
+      </button>
+      <button class="btn-purple" id="btnFetchMissing" onclick="fetchMissingCovers()">
+        🖼️ Buscar Capas Faltantes
+      </button>
+      <button class="btn-primary" onclick="openGameModal()">+ Adicionar Jogo</button>
+    </div>
+  </div>
+</header>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- Botão bem visível e destacado: Configurações (API Key) -->
-                <button id="btnSettings" onclick="openApiKeyModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold transition shadow-lg shadow-amber-500/10">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
-                    </svg>
-                    <span>Configurações (API Key)</span>
-                    <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-red-500" title="Status da API Key"></span>
-                </button>
+<main>
+  <div id="progressBanner" class="progress-banner">
+    <div id="progressText">Buscando capas na RAWG...</div>
+    <div class="progress-bar-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+  </div>
 
-                <button id="btnAddGame" onclick="openModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-indigo-600/25">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Adicionar Jogo</span>
-                </button>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="all" onclick="switchTab('all', this)">Biblioteca</button>
+    <button class="tab-btn" data-tab="queue" onclick="switchTab('queue', this)">Fila Anti-Tédio</button>
+    <button class="tab-btn" data-tab="stats" onclick="switchTab('stats', this)">Estatísticas</button>
+  </div>
 
-                <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-gamer-card hover:bg-gamer-cardHover border border-gamer-border text-slate-200 text-xs sm:text-sm font-medium transition" title="Exportar Backup (JSON)">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    <span class="hidden lg:inline">Exportar Backup (JSON)</span>
-                </button>
+  <section id="viewList">
+    <div class="toolbar">
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Filtrar por nome..." oninput="render()" style="flex:1; min-width:140px;" />
+        <select id="statusFilter" onchange="render()">
+          <option value="ALL">Todos status</option>
+          <option value="Fila">Fila</option>
+          <option value="Jogando">Jogando</option>
+          <option value="Zerado">Zerado</option>
+          <option value="Pausado">Pausado</option>
+        </select>
+        <select id="genreFilter" onchange="render()">
+          <option value="ALL">Todos gêneros</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="btn-secondary btn-sm" onclick="reorganizeAntiBoredom()">🔀 Reorganizar Fila</button>
+        <button class="btn-secondary btn-sm" onclick="exportJSON()">⬇️ Exportar JSON</button>
+        <button class="btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">⬆️ Importar JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      </div>
+    </div>
+    <div id="gamesContainer" class="games-grid"></div>
+  </section>
 
-                <label class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-gamer-card hover:bg-gamer-cardHover border border-gamer-border text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer" title="Importar Backup (JSON)">
-                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                    <span class="hidden lg:inline">Importar Backup (JSON)</span>
-                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)">
-                </label>
-            </div>
-        </div>
-    </header>
+  <section id="viewStats" style="display:none;">
+    <div id="statsContainer" class="stats-grid"></div>
+  </section>
+</main>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+<!-- Modal API Key -->
+<div id="apiModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Configurações (RAWG API Key)</h2>
+      <button class="btn-secondary btn-sm" onclick="closeApiModal()">Fechar</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+      Sua chave fica salva apenas neste aparelho (<code>localStorage</code>). Ela não vai para o GitHub.
+    </p>
+    <div class="form-group">
+      <label for="apiKeyInput">Cole sua chave da RAWG (rawg.io/apidocs)</label>
+      <input type="text" id="apiKeyInput" placeholder="Ex: 1a2b3c4d5e6f..." />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn-danger btn-sm" onclick="clearApiKey()">Remover</button>
+      <button class="btn-success" onclick="saveApiKey()">Salvar Chave</button>
+    </div>
+  </div>
+</div>
 
-        <!-- Aviso rápido se API Key não estiver configurada -->
-        <div id="apiKeyBanner" class="hidden items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-3 text-xs sm:text-sm text-amber-200">
-            <div class="flex items-center gap-2.5">
-                <span class="text-lg">🔑</span>
-                <span>Configure sua chave gratuita da <strong>RAWG API</strong> para buscar capas, notas do Metacritic, gêneros e tempo médio automaticamente.</span>
-            </div>
-            <button onclick="openApiKeyModal()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-                Configurar agora
-            </button>
-        </div>
+<!-- Modal Adicionar / Editar Jogo -->
+<div id="gameModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="gameModalTitle">Adicionar Jogo</h2>
+      <button class="btn-secondary btn-sm" onclick="closeGameModal()">Fechar</button>
+    </div>
+    <input type="hidden" id="editGameId" />
 
-        <!-- Tabs & Reorganize Controls -->
-        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-gamer-card border border-gamer-border rounded-2xl p-3 sm:p-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="switchTab('queue')" id="tabQueue" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow">
-                    Fila de Zeramento
-                </button>
-                <button onclick="switchTab('library')" id="tabLibrary" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:bg-gamer-cardHover hover:text-white">
-                    Biblioteca Completa
-                </button>
-                <button onclick="switchTab('stats')" id="tabStats" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:bg-gamer-cardHover hover:text-white">
-                    Estatísticas
-                </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="reorganizeQueue(true)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-purple-600/20">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    Reorganizar Fila (Mesclar Estilos)
-                </button>
-            </div>
-        </section>
-
-        <!-- TAB 1: Fila de Zeramento (Ordem Anti-Tédio) -->
-        <section id="viewQueue" class="space-y-4 animate-fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-white">Ordem Sugerida (Anti-Tédio)</h2>
-                    <p class="text-xs text-slate-400">Alterna <span class="text-indigo-400 font-medium">gêneros diferentes</span> e <span class="text-amber-400 font-medium">jogos longos (&gt;25h) com curtos (&lt;15h)</span> para você não enjoar.</p>
-                </div>
-                <span id="queueCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 self-start sm:self-auto">
-                    0 jogos na fila
-                </span>
-            </div>
-
-            <div id="queueContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                <!-- Cards gerados via JS -->
-            </div>
-        </section>
-
-        <!-- TAB 2: Biblioteca Completa -->
-        <section id="viewLibrary" class="hidden space-y-4 animate-fade-in">
-            <!-- Filtros -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-gamer-card border border-gamer-border rounded-2xl p-4">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Buscar jogo</label>
-                    <input type="text" id="filterSearch" oninput="renderLibrary()" placeholder="Ex: Witcher, Dark Souls..." class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Tier</label>
-                    <select id="filterTier" onchange="renderLibrary()" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="">Todos os Tiers</option>
-                        <option value="S+">Tier S+</option>
-                        <option value="S">Tier S</option>
-                        <option value="A">Tier A</option>
-                        <option value="B">Tier B</option>
-                        <option value="C">Tier C</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Gênero</label>
-                    <select id="filterGenre" onchange="renderLibrary()" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="">Todos os gêneros</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Status</label>
-                    <select id="filterStatus" onchange="renderLibrary()" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="">Todos os Status</option>
-                        <option value="Jogando">Jogando</option>
-                        <option value="Na Fila">Na Fila</option>
-                        <option value="Zerado">Zerado</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Tabela Responsiva -->
-            <div class="bg-gamer-card border border-gamer-border rounded-2xl overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-gamer-border bg-[#0f141e] text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                                <th class="py-3.5 px-4">Jogo</th>
-                                <th class="py-3.5 px-4">Gênero</th>
-                                <th class="py-3.5 px-4 text-center">Tier</th>
-                                <th class="py-3.5 px-4 text-center">Nota</th>
-                                <th class="py-3.5 px-4 text-center">Duração</th>
-                                <th class="py-3.5 px-4">Status</th>
-                                <th class="py-3.5 px-4 text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="libraryTableBody" class="divide-y divide-gamer-border text-sm">
-                            <!-- Linhas geradas via JS -->
-                        </tbody>
-                    </table>
-                </div>
-                <div id="libraryEmptyState" class="hidden py-12 text-center text-slate-400 text-sm">
-                    Nenhum jogo encontrado com os filtros atuais.
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: Estatísticas -->
-        <section id="viewStats" class="hidden space-y-5 animate-fade-in">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-gamer-card border border-gamer-border rounded-2xl p-4 sm:p-5">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total de Jogos</p>
-                    <p id="statTotal" class="text-2xl sm:text-4xl font-extrabold text-white mt-1">0</p>
-                </div>
-                <div class="bg-gamer-card border border-gamer-border rounded-2xl p-4 sm:p-5">
-                    <p class="text-xs font-medium text-emerald-400 uppercase tracking-wider">Zerados</p>
-                    <p id="statBeat" class="text-2xl sm:text-4xl font-extrabold text-emerald-400 mt-1">0</p>
-                    <p id="statBeatPct" class="text-xs text-slate-400 mt-1">0% concluído</p>
-                </div>
-                <div class="bg-gamer-card border border-gamer-border rounded-2xl p-4 sm:p-5">
-                    <p class="text-xs font-medium text-amber-400 uppercase tracking-wider">Jogando Agora</p>
-                    <p id="statPlaying" class="text-2xl sm:text-4xl font-extrabold text-amber-400 mt-1">0</p>
-                </div>
-                <div class="bg-gamer-card border border-gamer-border rounded-2xl p-4 sm:p-5">
-                    <p class="text-xs font-medium text-indigo-400 uppercase tracking-wider">Horas Restantes</p>
-                    <p id="statHoursLeft" class="text-2xl sm:text-4xl font-extrabold text-indigo-300 mt-1">0h</p>
-                    <p id="statHoursTotal" class="text-xs text-slate-400 mt-1">de 0h totais</p>
-                </div>
-            </div>
-
-            <!-- Barra de progresso e distribuição por Tier -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-gamer-card border border-gamer-border rounded-2xl p-5 space-y-4">
-                    <h3 class="text-sm font-bold text-white uppercase tracking-wider">Progresso Geral</h3>
-                    <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden">
-                        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                    <p id="progressSummary" class="text-xs text-slate-400">0 de 0 jogos zerados</p>
-
-                    <div class="pt-2 border-t border-gamer-border space-y-2" id="tierBreakdown">
-                        <!-- Gerado via JS -->
-                    </div>
-                </div>
-
-                <div class="bg-gamer-card border border-gamer-border rounded-2xl p-5 space-y-4">
-                    <h3 class="text-sm font-bold text-white uppercase tracking-wider">Backup &amp; Sincronização</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        Como seus dados ficam salvos localmente no navegador (<code class="text-indigo-300">localStorage</code>), use os botões abaixo para transferir sua biblioteca entre o <strong>PC</strong> e o <strong>Samsung Galaxy A54</strong>.
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
-                            Exportar Backup (JSON)
-                        </button>
-                        <label class="px-4 py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/30 text-sky-300 text-xs font-semibold transition cursor-pointer">
-                            Importar Backup (JSON)
-                            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
-                        </label>
-                    </div>
-                    <div class="pt-3 border-t border-gamer-border">
-                        <button onclick="resetToDefaultPrompt()" class="text-xs text-slate-400 hover:text-red-400 transition underline underline-offset-2">
-                            Restaurar os 51 jogos iniciais
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-gamer-border py-4 px-4 text-center text-xs text-slate-500">
-        Dados salvos automaticamente no seu aparelho • Sua chave da RAWG API nunca é compartilhada.
-    </footer>
-
-    <!-- MODAL 1: Configurações (API Key da RAWG) -->
-    <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="bg-gamer-card border border-gamer-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-gamer-border">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <span>🔑</span> Configurações (API Key)
-                </h3>
-                <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div class="p-5 space-y-4">
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    Cole abaixo a sua chave gratuita da <strong>RAWG API</strong>. Ela fica salva <strong>apenas no localStorage</strong> deste navegador (chave <code class="text-amber-300">rawg_api_key</code>) e nunca é escrita no código.
-                </p>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Sua RAWG API Key</label>
-                    <input type="text" id="inputApiKey" placeholder="Ex: a1b2c3d4e5f6g7h8i9j0..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-mono">
-                </div>
-                <div class="flex items-center justify-between pt-2">
-                    <button type="button" onclick="clearApiKey()" class="text-xs text-red-400 hover:text-red-300 transition">
-                        Remover chave
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Cancelar</button>
-                        <button type="button" onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-amber-500/20">Salvar Chave</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="form-group">
+      <label for="rawgSearchInput">Buscar automaticamente na RAWG</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="rawgSearchInput" placeholder="Digite o nome do jogo (ex: Dead Space)" />
+        <button class="btn-primary" type="button" onclick="searchRAWG()">Buscar</button>
+      </div>
+      <div id="rawgResults" class="search-results"></div>
     </div>
 
-    <!-- MODAL 2: Adicionar / Editar Jogo (com Busca RAWG) -->
-    <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-gamer-card border border-gamer-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto animate-fade-in">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-gamer-border">
-                <h3 id="modalTitle" class="text-base font-bold text-white">Adicionar Jogo</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
+    <div class="form-group">
+      <label for="gTitle">Nome do Jogo</label>
+      <input type="text" id="gTitle" required />
+    </div>
 
-            <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-                <!-- Seção de Busca na RAWG API -->
-                <div class="bg-[#0b0e14] border border-gamer-border rounded-xl p-3.5 space-y-3">
-                    <label class="block text-xs font-semibold text-indigo-300">Busca Automática (RAWG API)</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="rawgSearchInput" placeholder="Digite o nome do jogo (ex: Dead Space)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchRAWG();}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gamer-card border border-gamer-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                        <button type="button" id="btnSearchRawg" onclick="searchRAWG()" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition">
-                            Buscar na RAWG
-                        </button>
-                    </div>
-                    <div id="rawgSearchStatus" class="text-xs text-slate-400 hidden"></div>
-                    <div id="rawgResults" class="space-y-2 max-h-60 overflow-y-auto hidden">
-                        <!-- Resultados RAWG -->
-                    </div>
-                </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label for="gGenre">Gênero</label>
+        <input type="text" id="gGenre" placeholder="Ex: RPG, Ação, Terror" />
+      </div>
+      <div class="form-group">
+        <label for="gHours">Duração (horas)</label>
+        <input type="number" id="gHours" min="1" value="15" />
+      </div>
+    </div>
 
-                <!-- Formulário Manual -->
-                <form id="gameForm" onsubmit="saveGame(event)" class="space-y-3.5">
-                    <input type="hidden" id="editGameId">
+    <div class="row-2">
+      <div class="form-group">
+        <label for="gTier">Tier</label>
+        <select id="gTier">
+          <option value="S+">S+ (Obra-prima)</option>
+          <option value="S">S (Excelente)</option>
+          <option value="A" selected>A (Muito bom)</option>
+          <option value="B">B (Bom)</option>
+          <option value="C">C (Mediano)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="gStatus">Status</label>
+        <select id="gStatus">
+          <option value="Fila">Fila</option>
+          <option value="Jogando">Jogando</option>
+          <option value="Zerado">Zerado</option>
+          <option value="Pausado">Pausado</option>
+        </select>
+      </div>
+    </div>
 
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Nome do Jogo *</label>
-                        <input type="text" id="inputName" required placeholder="Ex: Batman: Arkham City" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label for="gScore">Nota Metacritic (opcional)</label>
+        <input type="number" id="gScore" min="0" max="100" placeholder="Ex: 88" />
+      </div>
+      <div class="form-group">
+        <label for="gCover">URL da Capa (opcional)</label>
+        <input type="text" id="gCover" placeholder="https://..." />
+      </div>
+    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Gênero *</label>
-                            <input type="text" id="inputGenre" required list="genreSuggestions" placeholder="Ex: Ação/Aventura" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                            <datalist id="genreSuggestions"></datalist>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Duração (horas) *</label>
-                            <input type="number" id="inputHours" required min="1" max="500" placeholder="Ex: 15" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                        </div>
-                    </div>
+    <div class="form-group">
+      <label for="gNotes">Anotações</label>
+      <textarea id="gNotes" rows="2" placeholder="Observações, build, plataforma..."></textarea>
+    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Tier</label>
-                            <select id="inputTier" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                                <option value="S+">S+ (90+)</option>
-                                <option value="S">S (85–89)</option>
-                                <option value="A" selected>A (80–84)</option>
-                                <option value="B">B (70–79)</option>
-                                <option value="C">C (&lt;70)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Nota Metacritic</label>
-                            <input type="number" id="inputMetacritic" min="0" max="100" placeholder="Opcional" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Status</label>
-                            <select id="inputStatus" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white focus:outline-none focus:border-indigo-500">
-                                <option value="Na Fila">Na Fila</option>
-                                <option value="Jogando">Jogando</option>
-                                <option value="Zerado">Zerado</option>
-                            </select>
-                        </div>
-                    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+      <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="autoReorg" checked style="width:auto;" />
+        Reorganizar fila ao salvar
+      </label>
+      <button class="btn-success" onclick="saveGame()">Salvar Jogo</button>
+    </div>
+  </div>
+</div>
 
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">URL da Capa (opcional)</label>
-                        <input type="url" id="inputCover" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-[#0b0e14] border border-gamer-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
-                    </div>
+<script>
+  const STORAGE_KEY = "biblioteca_jogos_v2";
+  const API_KEY_STORAGE = "rawg_api_key";
 
-                    <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none pt-1">
-                        <input type="checkbox" id="autoReorgCheckbox" checked class="rounded bg-slate-800 border-slate-600 text-indigo-600 focus:ring-indigo-500">
-                        Auto-reorganizar fila ao adicionar
-                    </label>
+  const DEFAULT_GAMES = [
+    { id: 1, title: "The Witcher 3: Wild Hunt", genre: "RPG", hours: 70, tier: "S+", status: "Fila", score: 93, cover: "", notes: "" },
+    { id: 2, title: "Red Dead Redemption 2", genre: "Aventura", hours: 60, tier: "S+", status: "Fila", score: 97, cover: "", notes: "" },
+    { id: 3, title: "Dark Souls III", genre: "Soulslike", hours: 35, tier: "S+", status: "Fila", score: 89, cover: "", notes: "" },
+    { id: 4, title: "Disco Elysium", genre: "RPG", hours: 25, tier: "S+", status: "Fila", score: 91, cover: "", notes: "" },
+    { id: 5, title: "Mass Effect Legendary Edition", genre: "RPG", hours: 90, tier: "S+", status: "Fila", score: 86, cover: "", notes: "" },
+    { id: 6, title: "Batman: Arkham City", genre: "Ação", hours: 15, tier: "S", status: "Fila", score: 94, cover: "", notes: "" },
+    { id: 7, title: "Batman: Arkham Asylum", genre: "Ação", hours: 12, tier: "S", status: "Fila", score: 91, cover: "", notes: "" },
+    { id: 8, title: "Batman: Arkham Knight", genre: "Ação", hours: 20, tier: "S", status: "Fila", score: 87, cover: "", notes: "" },
+    { id: 9, title: "Dead Space", genre: "Terror", hours: 12, tier: "S", status: "Fila", score: 86, cover: "", notes: "" },
+    { id: 10, title: "Dead Space 2", genre: "Terror", hours: 10, tier: "S", status: "Fila", score: 87, cover: "", notes: "" },
+    { id: 11, title: "Dead Space 3", genre: "Terror", hours: 13, tier: "B", status: "Fila", score: 78, cover: "", notes: "" },
+    { id: 12, title: "The Elder Scrolls V: Skyrim", genre: "RPG", hours: 80, tier: "S+", status: "Fila", score: 94, cover: "", notes: "" },
+    { id: 13, title: "Devil May Cry 5", genre: "Ação", hours: 12, tier: "S", status: "Fila", score: 88, cover: "", notes: "" },
+    { id: 14, title: "Dark Souls II", genre: "Soulslike", hours: 45, tier: "A", status: "Fila", score: 91, cover: "", notes: "" },
+    { id: 15, title: "Death Stranding", genre: "Aventura", hours: 40, tier: "S", status: "Fila", score: 86, cover: "", notes: "" },
+    { id: 16, title: "Subnautica: Below Zero", genre: "Sobrevivência", hours: 22, tier: "A", status: "Fila", score: 82, cover: "", notes: "" },
+    { id: 17, title: "Metro 2033 Redux", genre: "FPS", hours: 10, tier: "S", status: "Fila", score: 81, cover: "", notes: "" },
+    { id: 18, title: "Metro: Last Light Redux", genre: "FPS", hours: 10, tier: "S", status: "Fila", score: 82, cover: "", notes: "" },
+    { id: 19, title: "Metro Exodus", genre: "FPS", hours: 18, tier: "S", status: "Fila", score: 85, cover: "", notes: "" },
+    { id: 20, title: "Nioh", genre: "Soulslike", hours: 45, tier: "A", status: "Fila", score: 88, cover: "", notes: "" },
+    { id: 21, title: "Sifu", genre: "Ação", hours: 10, tier: "S", status: "Fila", score: 81, cover: "", notes: "" },
+    { id: 22, title: "Dying Light", genre: "Sobrevivência", hours: 20, tier: "S", status: "Fila", score: 75, cover: "", notes: "" },
+    { id: 23, title: "Dead Island 2", genre: "Ação", hours: 18, tier: "A", status: "Fila", score: 73, cover: "", notes: "" },
+    { id: 24, title: "The Evil Within", genre: "Terror", hours: 15, tier: "A", status: "Fila", score: 75, cover: "", notes: "" },
+    { id: 25, title: "Mafia: Definitive Edition", genre: "Aventura", hours: 12, tier: "S", status: "Fila", score: 78, cover: "", notes: "" },
+    { id: 26, title: "Mafia II: Definitive Edition", genre: "Aventura", hours: 12, tier: "A", status: "Fila", score: 74, cover: "", notes: "" },
+    { id: 27, title: "Mafia III: Definitive Edition", genre: "Aventura", hours: 25, tier: "B", status: "Fila", score: 62, cover: "", notes: "" },
+    { id: 28, title: "The Forest", genre: "Sobrevivência", hours: 20, tier: "A", status: "Fila", score: 83, cover: "", notes: "" },
+    { id: 29, title: "Green Hell", genre: "Sobrevivência", hours: 25, tier: "A", status: "Fila", score: 78, cover: "", notes: "" },
+    { id: 30, title: "Kingdom Come: Deliverance", genre: "RPG", hours: 50, tier: "S", status: "Fila", score: 76, cover: "", notes: "" }
+  ];
 
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-gamer-border">
-                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Cancelar</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/20">Salvar Jogo</button>
-                    </div>
-                </form>
-            </div>
+  let games = loadGames();
+  let currentTab = "all";
+
+  function loadGames() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return [...DEFAULT_GAMES];
+  }
+
+  function saveGames() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+  }
+
+  function getApiKey() {
+    return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+  }
+
+  function updateApiDot() {
+    const dot = document.getElementById("apiDot");
+    if (getApiKey()) {
+      dot.classList.remove("dot-off");
+      dot.classList.add("dot-ok");
+    } else {
+      dot.classList.remove("dot-ok");
+      dot.classList.add("dot-off");
+    }
+  }
+
+  function openApiModal() {
+    document.getElementById("apiKeyInput").value = getApiKey();
+    document.getElementById("apiModal").classList.add("open");
+  }
+  function closeApiModal() {
+    document.getElementById("apiModal").classList.remove("open");
+  }
+  function saveApiKey() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    if (!key) {
+      alert("Cole uma chave válida da RAWG.");
+      return;
+    }
+    localStorage.setItem(API_KEY_STORAGE, key);
+    updateApiDot();
+    closeApiModal();
+    alert("Chave da RAWG salva neste aparelho!");
+  }
+  function clearApiKey() {
+    localStorage.removeItem(API_KEY_STORAGE);
+    document.getElementById("apiKeyInput").value = "";
+    updateApiDot();
+    closeApiModal();
+  }
+
+  function suggestTier(score) {
+    if (!score) return "A";
+    if (score >= 90) return "S+";
+    if (score >= 85) return "S";
+    if (score >= 80) return "A";
+    if (score >= 70) return "B";
+    return "C";
+  }
+
+  async function searchRAWG() {
+    const key = getApiKey();
+    if (!key) {
+      openApiModal();
+      return;
+    }
+    const query = document.getElementById("rawgSearchInput").value.trim() || document.getElementById("gTitle").value.trim();
+    if (!query) {
+      alert("Digite o nome de um jogo para pesquisar.");
+      return;
+    }
+    const resultsDiv = document.getElementById("rawgResults");
+    resultsDiv.style.display = "block";
+    resultsDiv.innerHTML = "<div style='padding:10px; font-size:0.8rem; color:#94a3b8;'>Pesquisando...</div>";
+
+    try {
+      const url = `https://api.rawg.io/api/games?key=${encodeURIComponent(key)}&search=${encodeURIComponent(query)}&page_size=6`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Erro na API RAWG");
+      const data = await res.json();
+      if (!data.results || data.results.length === 0) {
+        resultsDiv.innerHTML = "<div style='padding:10px; font-size:0.8rem; color:#fca5a5;'>Nenhum jogo encontrado.</div>";
+        return;
+      }
+      resultsDiv.innerHTML = "";
+      data.results.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "search-item";
+        const genre = (item.genres && item.genres[0]) ? item.genres[0].name : "Ação";
+        const score = item.metacritic || "";
+        const hours = item.playtime || 15;
+        const img = item.background_image || "";
+        div.innerHTML = `
+          <img src="${img}" alt="" onerror="this.style.visibility='hidden'" />
+          <div class="info">
+            <strong>${item.name}</strong>
+            <div class="sub">${genre} • ${score ? "Meta " + score : "Sem nota"} • ~${hours}h</div>
+          </div>
+        `;
+        div.onclick = () => {
+          document.getElementById("gTitle").value = item.name;
+          document.getElementById("gGenre").value = genre;
+          document.getElementById("gHours").value = hours > 0 ? hours : 15;
+          document.getElementById("gScore").value = score;
+          document.getElementById("gCover").value = img;
+          document.getElementById("gTier").value = suggestTier(item.metacritic);
+          resultsDiv.style.display = "none";
+        };
+        resultsDiv.appendChild(div);
+      });
+    } catch (err) {
+      resultsDiv.innerHTML = "<div style='padding:10px; font-size:0.8rem; color:#fca5a5;'>Erro ao consultar a RAWG. Verifique sua internet e a API Key.</div>";
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function fetchMissingCovers() {
+    const key = getApiKey();
+    if (!key) {
+      alert("Configure sua chave da RAWG primeiro.");
+      openApiModal();
+      return;
+    }
+
+    const targets = games.filter(g => !g.cover || g.cover.trim() === "");
+    if (targets.length === 0) {
+      alert("Todos os jogos já possuem capa!");
+      return;
+    }
+
+    if (!confirm(`Encontrei ${targets.length} jogo(s) sem capa. Deseja buscar as capas automaticamente na RAWG agora? (Seus status e anotações não serão alterados.)`)) {
+      return;
+    }
+
+    const btn = document.getElementById("btnFetchMissing");
+    const banner = document.getElementById("progressBanner");
+    const pText = document.getElementById("progressText");
+    const pBar = document.getElementById("progressBar");
+
+    btn.disabled = true;
+    banner.style.display = "block";
+    pBar.style.width = "0%";
+
+    let updated = 0;
+    const notFound = [];
+
+    for (let i = 0; i < targets.length; i++) {
+      const game = targets[i];
+      const pct = Math.round(((i) / targets.length) * 100);
+      pBar.style.width = `${pct}%`;
+      pText.textContent = `Buscando (${i + 1}/${targets.length}): ${game.title}`;
+
+      try {
+        const url = `https://api.rawg.io/api/games?key=${encodeURIComponent(key)}&search=${encodeURIComponent(game.title)}&page_size=1`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const hit = data.results && data.results[0];
+          if (hit && hit.background_image) {
+            game.cover = hit.background_image;
+            if (!game.score && hit.metacritic) game.score = hit.metacritic;
+            if ((!game.hours || game.hours <= 0) && hit.playtime) game.hours = hit.playtime;
+            updated++;
+          } else {
+            notFound.push(game.title);
+          }
+        } else {
+          notFound.push(game.title);
+        }
+      } catch (e) {
+        notFound.push(game.title);
+      }
+
+      saveGames();
+      render();
+      await sleep(350);
+    }
+
+    pBar.style.width = "100%";
+    pText.textContent = `Concluído! ${updated} capa(s) atualizada(s).`;
+    btn.disabled = false;
+
+    setTimeout(() => { banner.style.display = "none"; }, 3500);
+
+    if (notFound.length > 0) {
+      alert(`Pronto! ${updated} capa(s) preenchida(s).\n\nNão encontrados (ajuste manualmente se quiser):\n- ${notFound.join("\n- ")}`);
+    } else {
+      alert(`Pronto! Todas as ${updated} capa(s) foram preenchidas.`);
+    }
+  }
+
+  function openGameModal(id = null) {
+    document.getElementById("rawgResults").style.display = "none";
+    document.getElementById("rawgSearchInput").value = "";
+    if (id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById("gameModalTitle").textContent = "Editar Jogo";
+      document.getElementById("editGameId").value = g.id;
+      document.getElementById("gTitle").value = g.title;
+      document.getElementById("gGenre").value = g.genre;
+      document.getElementById("gHours").value = g.hours;
+      document.getElementById("gTier").value = g.tier;
+      document.getElementById("gStatus").value = g.status;
+      document.getElementById("gScore").value = g.score || "";
+      document.getElementById("gCover").value = g.cover || "";
+      document.getElementById("gNotes").value = g.notes || "";
+    } else {
+      document.getElementById("gameModalTitle").textContent = "Adicionar Jogo";
+      document.getElementById("editGameId").value = "";
+      document.getElementById("gTitle").value = "";
+      document.getElementById("gGenre").value = "";
+      document.getElementById("gHours").value = 15;
+      document.getElementById("gTier").value = "A";
+      document.getElementById("gStatus").value = "Fila";
+      document.getElementById("gScore").value = "";
+      document.getElementById("gCover").value = "";
+      document.getElementById("gNotes").value = "";
+    }
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function closeGameModal() {
+    document.getElementById("gameModal").classList.remove("open");
+  }
+
+  function saveGame() {
+    const idVal = document.getElementById("editGameId").value;
+    const title = document.getElementById("gTitle").value.trim();
+    if (!title) {
+      alert("Informe o nome do jogo.");
+      return;
+    }
+
+    const payload = {
+      id: idVal ? Number(idVal) : Date.now(),
+      title,
+      genre: document.getElementById("gGenre").value.trim() || "Geral",
+      hours: Number(document.getElementById("gHours").value) || 15,
+      tier: document.getElementById("gTier").value,
+      status: document.getElementById("gStatus").value,
+      score: document.getElementById("gScore").value ? Number(document.getElementById("gScore").value) : null,
+      cover: document.getElementById("gCover").value.trim(),
+      notes: document.getElementById("gNotes").value.trim()
+    };
+
+    if (idVal) {
+      const idx = games.findIndex(x => x.id === Number(idVal));
+      if (idx !== -1) games[idx] = payload;
+    } else {
+      games.unshift(payload);
+    }
+
+    if (document.getElementById("autoReorg").checked) {
+      reorganizeAntiBoredom(false);
+    } else {
+      saveGames();
+      render();
+    }
+    closeGameModal();
+  }
+
+  function deleteGame(id) {
+    if (!confirm("Remover este jogo da biblioteca?")) return;
+    games = games.filter(g => g.id !== id);
+    saveGames();
+    render();
+  }
+
+  function changeStatus(id, newStatus) {
+    const g = games.find(x => x.id === id);
+    if (!g) return;
+    g.status = newStatus;
+    saveGames();
+    render();
+  }
+
+  function reorganizeAntiBoredom(showAlert = true) {
+    const queue = games.filter(g => g.status === "Fila");
+    const others = games.filter(g => g.status !== "Fila");
+
+    const tierOrder = { "S+": 5, "S": 4, "A": 3, "B": 2, "C": 1 };
+    const pool = [...queue].sort((a, b) => (tierOrder[b.tier] || 0) - (tierOrder[a.tier] || 0));
+
+    const result = [];
+    while (pool.length > 0) {
+      const last = result[result.length - 1];
+      let pickIndex = 0;
+
+      if (last) {
+        const lastIsLong = (last.hours || 0) >= 30;
+        const ideal = pool.findIndex(g => g.genre !== last.genre && ((g.hours || 0) >= 30) !== lastIsLong);
+        if (ideal !== -1) {
+          pickIndex = ideal;
+        } else {
+          const diffGenre = pool.findIndex(g => g.genre !== last.genre);
+          if (diffGenre !== -1) pickIndex = diffGenre;
+        }
+      }
+      result.push(pool.splice(pickIndex, 1)[0]);
+    }
+
+    games = [...others, ...result];
+    saveGames();
+    render();
+    if (showAlert) alert("Fila Anti-Tédio reorganizada alternando gêneros e durações!");
+  }
+
+  function switchTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("viewList").style.display = tab === "stats" ? "none" : "block";
+    document.getElementById("viewStats").style.display = tab === "stats" ? "block" : "none";
+    render();
+  }
+
+  function populateGenreFilter() {
+    const sel = document.getElementById("genreFilter");
+    const cur = sel.value;
+    const genres = [...new Set(games.map(g => g.genre).filter(Boolean))].sort();
+    sel.innerHTML = `<option value="ALL">Todos gêneros</option>` + genres.map(g => `<option value="${g}">${g}</option>`).join("");
+    if (genres.includes(cur)) sel.value = cur;
+  }
+
+  function render() {
+    populateGenreFilter();
+    const withCover = games.filter(g => g.cover && g.cover.trim() !== "").length;
+    document.getElementById("subtitleInfo").textContent = `${games.length} jogos • ${withCover} com capa • ${games.length - withCover} sem capa`;
+
+    if (currentTab === "stats") {
+      renderStats();
+      return;
+    }
+
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const st = document.getElementById("statusFilter").value;
+    const gn = document.getElementById("genreFilter").value;
+
+    let list = games.filter(g => {
+      if (currentTab === "queue" && g.status !== "Fila") return false;
+      if (q && !g.title.toLowerCase().includes(q)) return false;
+      if (st !== "ALL" && g.status !== st) return false;
+      if (gn !== "ALL" && g.genre !== gn) return false;
+      return true;
+    });
+
+    const container = document.getElementById("gamesContainer");
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty">Nenhum jogo encontrado com esses filtros.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map((g, idx) => `
+      <article class="game-card">
+        <div class="cover-wrap">
+          ${g.cover
+            ? `<img src="${g.cover}" alt="${g.title}" loading="lazy" />`
+            : `<div class="cover-placeholder">Sem capa<br/>Use "Buscar Capas Faltantes"</div>`}
+          <span class="tier-badge tier-${g.tier}">${currentTab === "queue" ? "#" + (idx + 1) + " • " : ""}${g.tier}</span>
+          ${g.score ? `<span class="score-badge">★ ${g.score}</span>` : ""}
         </div>
-    </div>
-
-    <!-- Modal de Confirmação Personalizado -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="bg-gamer-card border border-gamer-border rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4 animate-fade-in">
-            <h3 id="confirmTitle" class="text-base font-bold text-white">Confirmar Ação</h3>
-            <p id="confirmMessage" class="text-sm text-slate-300"></p>
-            <div class="flex items-center justify-end gap-2 pt-2">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Cancelar</button>
-                <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">Confirmar</button>
+        <div class="card-body">
+          <div class="card-title">${g.title}</div>
+          <div class="card-meta">
+            <span class="pill">${g.genre}</span>
+            <span class="pill">~${g.hours}h</span>
+            <span class="pill">${g.status}</span>
+          </div>
+          ${g.notes ? `<div class="card-notes">${g.notes}</div>` : ""}
+          <div class="card-actions">
+            <select class="btn-sm" onchange="changeStatus(${g.id}, this.value)" style="padding:4px 6px; font-size:0.74rem;">
+              <option value="Fila" ${g.status === "Fila" ? "selected" : ""}>Fila</option>
+              <option value="Jogando" ${g.status === "Jogando" ? "selected" : ""}>Jogando</option>
+              <option value="Zerado" ${g.status === "Zerado" ? "selected" : ""}>Zerado</option>
+              <option value="Pausado" ${g.status === "Pausado" ? "selected" : ""}>Pausado</option>
+            </select>
+            <div style="display:flex; gap:4px;">
+              <button class="btn-secondary btn-sm" onclick="openGameModal(${g.id})">Editar</button>
+              <button class="btn-danger btn-sm" onclick="deleteGame(${g.id})">✕</button>
             </div>
+          </div>
         </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium shadow-2xl animate-fade-in">
-        <span id="toastIcon"></span>
-        <span id="toastText"></span>
-    </div>
-
-    <script>
-        // ==========================================
-        // 1. CONSTANTES E 51 JOGOS PRÉ-CARREGADOS
-        // ==========================================
-        const API_KEY_STORAGE = 'rawg_api_key';
-        const STORAGE_KEY = 'minha_biblioteca_jogos_v2';
-        const ORDER_KEY = 'minha_biblioteca_ordem_v2';
-        const TIER_WEIGHT = { 'S+': 5, 'S': 4, 'A': 3, 'B': 2, 'C': 1 };
-
-        const DEFAULT_GAMES = [
-            // S+ (10)
-            { id: 'g1', name: 'The Witcher 3: Wild Hunt', genre: 'RPG', hours: 80, tier: 'S+', status: 'Na Fila', metacritic: 93, cover: '' },
-            { id: 'g2', name: 'Dark Souls 3', genre: 'Soulslike', hours: 35, tier: 'S+', status: 'Na Fila', metacritic: 89, cover: '' },
-            { id: 'g3', name: 'Disco Elysium', genre: 'RPG Narrativo', hours: 25, tier: 'S+', status: 'Na Fila', metacritic: 91, cover: '' },
-            { id: 'g4', name: 'Skyrim', genre: 'RPG Mundo Aberto', hours: 80, tier: 'S+', status: 'Na Fila', metacritic: 94, cover: '' },
-            { id: 'g5', name: 'Subnautica', genre: 'Sobrevivência', hours: 30, tier: 'S+', status: 'Na Fila', metacritic: 87, cover: '' },
-            { id: 'g6', name: 'Devil May Cry 5', genre: 'Ação/Hack and Slash', hours: 11, tier: 'S+', status: 'Na Fila', metacritic: 89, cover: '' },
-            { id: 'g7', name: 'BioShock', genre: 'FPS/Suspense', hours: 12, tier: 'S+', status: 'Na Fila', metacritic: 96, cover: '' },
-            { id: 'g8', name: 'BioShock Infinite', genre: 'FPS/Narrativa', hours: 12, tier: 'S+', status: 'Na Fila', metacritic: 94, cover: '' },
-            { id: 'g9', name: 'Fallout: New Vegas', genre: 'RPG', hours: 50, tier: 'S+', status: 'Na Fila', metacritic: 84, cover: '' },
-            { id: 'g10', name: 'Celeste', genre: 'Plataforma 2D', hours: 8, tier: 'S+', status: 'Na Fila', metacritic: 88, cover: '' },
-            // S (14)
-            { id: 'g11', name: 'Death Stranding', genre: 'Ação/Exploração', hours: 40, tier: 'S', status: 'Na Fila', metacritic: 86, cover: '' },
-            { id: 'g12', name: 'Kingdom Come: Deliverance', genre: 'RPG', hours: 50, tier: 'S', status: 'Na Fila', metacritic: 76, cover: '' },
-            { id: 'g13', name: 'Mafia: Definitive Edition', genre: 'Ação/Narrativa', hours: 11, tier: 'S', status: 'Na Fila', metacritic: 78, cover: '' },
-            { id: 'g14', name: 'Sifu', genre: 'Ação/Artes Marciais', hours: 8, tier: 'S', status: 'Na Fila', metacritic: 81, cover: '' },
-            { id: 'g15', name: 'Metro Last Light Redux', genre: 'FPS/Horror', hours: 10, tier: 'S', status: 'Na Fila', metacritic: 82, cover: '' },
-            { id: 'g16', name: 'Metro 2033', genre: 'FPS/Horror', hours: 9, tier: 'S', status: 'Na Fila', metacritic: 81, cover: '' },
-            { id: 'g17', name: 'Prey (2017)', genre: 'Immersive Sim/Sci-Fi', hours: 16, tier: 'S', status: 'Na Fila', metacritic: 82, cover: '' },
-            { id: 'g18', name: 'Frostpunk', genre: 'Estratégia/Sobrevivência', hours: 12, tier: 'S', status: 'Na Fila', metacritic: 84, cover: '' },
-            { id: 'g19', name: 'Nioh', genre: 'Soulslike', hours: 45, tier: 'S', status: 'Na Fila', metacritic: 84, cover: '' },
-            { id: 'g20', name: 'Grim Dawn', genre: 'ARPG', hours: 40, tier: 'S', status: 'Na Fila', metacritic: 83, cover: '' },
-            { id: 'g21', name: 'Shadow of War', genre: 'Ação/Mundo Aberto', hours: 30, tier: 'S', status: 'Na Fila', metacritic: 80, cover: '' },
-            { id: 'g22', name: 'Dying Light', genre: 'Sobrevivência/Ação', hours: 25, tier: 'S', status: 'Na Fila', metacritic: 75, cover: '' },
-            { id: 'g23', name: 'V Rising', genre: 'Sobrevivência/ARPG', hours: 35, tier: 'S', status: 'Na Fila', metacritic: 83, cover: '' },
-            { id: 'g24', name: 'Dark Souls 2', genre: 'Soulslike', hours: 45, tier: 'S', status: 'Na Fila', metacritic: 91, cover: '' },
-            // A (17)
-            { id: 'g25', name: 'Hogwarts Legacy', genre: 'RPG Mundo Aberto', hours: 35, tier: 'A', status: 'Na Fila', metacritic: 84, cover: '' },
-            { id: 'g26', name: 'Rise of the Tomb Raider', genre: 'Ação/Aventura', hours: 15, tier: 'A', status: 'Na Fila', metacritic: 86, cover: '' },
-            { id: 'g27', name: 'Shadow of the Tomb Raider', genre: 'Ação/Aventura', hours: 14, tier: 'A', status: 'Na Fila', metacritic: 77, cover: '' },
-            { id: 'g28', name: 'Shadow of Mordor', genre: 'Ação/Mundo Aberto', hours: 18, tier: 'A', status: 'Na Fila', metacritic: 84, cover: '' },
-            { id: 'g29', name: 'The Forest', genre: 'Sobrevivência/Terror', hours: 18, tier: 'A', status: 'Na Fila', metacritic: 83, cover: '' },
-            { id: 'g30', name: 'Green Hell', genre: 'Sobrevivência', hours: 20, tier: 'A', status: 'Na Fila', metacritic: 78, cover: '' },
-            { id: 'g31', name: 'Subnautica: Below Zero', genre: 'Sobrevivência', hours: 20, tier: 'A', status: 'Na Fila', metacritic: 82, cover: '' },
-            { id: 'g32', name: 'Fallout 3', genre: 'RPG', hours: 35, tier: 'A', status: 'Na Fila', metacritic: 91, cover: '' },
-            { id: 'g33', name: 'Dragon Age: Inquisition', genre: 'RPG', hours: 50, tier: 'A', status: 'Na Fila', metacritic: 85, cover: '' },
-            { id: 'g34', name: 'BioShock 2', genre: 'FPS', hours: 11, tier: 'A', status: 'Na Fila', metacritic: 88, cover: '' },
-            { id: 'g35', name: 'Ghostrunner', genre: 'Ação/Parkour', hours: 7, tier: 'A', status: 'Na Fila', metacritic: 81, cover: '' },
-            { id: 'g36', name: 'Ghostrunner 2', genre: 'Ação/Parkour', hours: 9, tier: 'A', status: 'Na Fila', metacritic: 80, cover: '' },
-            { id: 'g37', name: 'The Evil Within', genre: 'Survival Horror', hours: 15, tier: 'A', status: 'Na Fila', metacritic: 75, cover: '' },
-            { id: 'g38', name: 'Remnant: From the Ashes', genre: 'Ação/Soulslike', hours: 15, tier: 'A', status: 'Na Fila', metacritic: 78, cover: '' },
-            { id: 'g39', name: 'Mafia II: Definitive Edition', genre: 'Ação/Narrativa', hours: 12, tier: 'A', status: 'Na Fila', metacritic: 72, cover: '' },
-            { id: 'g40', name: 'Deathloop', genre: 'FPS/Ação', hours: 16, tier: 'A', status: 'Na Fila', metacritic: 88, cover: '' },
-            { id: 'g41', name: 'The Outer Worlds', genre: 'RPG', hours: 15, tier: 'A', status: 'Na Fila', metacritic: 82, cover: '' },
-            // B (7)
-            { id: 'g42', name: 'Loop Hero', genre: 'Indie/Estratégia', hours: 20, tier: 'B', status: 'Na Fila', metacritic: 82, cover: '' },
-            { id: 'g43', name: 'Moonlighter', genre: 'Indie/Ação', hours: 13, tier: 'B', status: 'Na Fila', metacritic: 74, cover: '' },
-            { id: 'g44', name: 'Ghost Recon Wildlands', genre: 'Tiro/Mundo Aberto', hours: 30, tier: 'B', status: 'Na Fila', metacritic: 69, cover: '' },
-            { id: 'g45', name: 'Hitman Absolution', genre: 'Furtividade', hours: 10, tier: 'B', status: 'Na Fila', metacritic: 79, cover: '' },
-            { id: 'g46', name: 'High on Life', genre: 'FPS/Comédia', hours: 10, tier: 'B', status: 'Na Fila', metacritic: 69, cover: '' },
-            { id: 'g47', name: 'Journey to the Savage Planet', genre: 'Exploração', hours: 8, tier: 'B', status: 'Na Fila', metacritic: 76, cover: '' },
-            { id: 'g48', name: 'Vampyr', genre: 'RPG/Ação', hours: 18, tier: 'B', status: 'Na Fila', metacritic: 72, cover: '' },
-            // C (3)
-            { id: 'g49', name: 'Mafia III: Definitive Edition', genre: 'Ação/Mundo Aberto', hours: 25, tier: 'C', status: 'Na Fila', metacritic: 68, cover: '' },
-            { id: 'g50', name: 'Ghostwire: Tokyo', genre: 'Ação/Horror', hours: 14, tier: 'C', status: 'Na Fila', metacritic: 75, cover: '' },
-            { id: 'g51', name: 'The Callisto Protocol', genre: 'Survival Horror', hours: 10, tier: 'C', status: 'Na Fila', metacritic: 69, cover: '' }
-        ];
-
-        let games = [];
-        let queueOrder = [];
-        let confirmCallback = null;
-        let lastRawgResults = [];
-
-        // ==========================================
-        // 2. INICIALIZAÇÃO & PERSISTÊNCIA
-        // ==========================================
-        function init() {
-            try {
-                const savedGames = localStorage.getItem(STORAGE_KEY);
-                const savedOrder = localStorage.getItem(ORDER_KEY);
-
-                if (savedGames) {
-                    games = JSON.parse(savedGames);
-                } else {
-                    games = JSON.parse(JSON.stringify(DEFAULT_GAMES));
-                    saveData();
-                }
-
-                if (savedOrder) {
-                    queueOrder = JSON.parse(savedOrder);
-                    syncQueueOrder();
-                } else {
-                    reorganizeQueue(false);
-                }
-
-                updateApiKeyUI();
-                renderAll();
-            } catch (e) {
-                console.error('Erro ao inicializar:', e);
-                games = JSON.parse(JSON.stringify(DEFAULT_GAMES));
-                reorganizeQueue(false);
-                updateApiKeyUI();
-                renderAll();
-            }
-        }
-
-        function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
-            localStorage.setItem(ORDER_KEY, JSON.stringify(queueOrder));
-        }
-
-        function syncQueueOrder() {
-            const activeIds = new Set(games.filter(g => g.status !== 'Zerado').map(g => g.id));
-            queueOrder = queueOrder.filter(id => activeIds.has(id));
-            activeIds.forEach(id => {
-                if (!queueOrder.includes(id)) queueOrder.push(id);
-            });
-            saveData();
-        }
-
-        // ==========================================
-        // 3. CONFIGURAÇÕES & BUSCA NA RAWG API
-        // ==========================================
-        function getApiKey() {
-            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
-        }
-
-        function updateApiKeyUI() {
-            const hasKey = Boolean(getApiKey());
-            const dot = document.getElementById('apiKeyStatusDot');
-            const banner = document.getElementById('apiKeyBanner');
-
-            if (hasKey) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                dot.title = 'API Key configurada';
-                banner.classList.add('hidden');
-                banner.classList.remove('flex');
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
-                dot.title = 'API Key não configurada';
-                banner.classList.remove('hidden');
-                banner.classList.add('flex');
-            }
-        }
-
-        function openApiKeyModal() {
-            document.getElementById('inputApiKey').value = getApiKey();
-            const modal = document.getElementById('apiKeyModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeApiKeyModal() {
-            const modal = document.getElementById('apiKeyModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveApiKey() {
-            const key = document.getElementById('inputApiKey').value.trim();
-            if (!key) {
-                showToast('Cole uma chave válida da RAWG API.', '⚠️');
-                return;
-            }
-            localStorage.setItem(API_KEY_STORAGE, key);
-            updateApiKeyUI();
-            closeApiKeyModal();
-            showToast('RAWG API Key salva com sucesso neste aparelho!', '🔑');
-        }
-
-        function clearApiKey() {
-            localStorage.removeItem(API_KEY_STORAGE);
-            document.getElementById('inputApiKey').value = '';
-            updateApiKeyUI();
-            closeApiKeyModal();
-            showToast('API Key removida.', '🗑️');
-        }
-
-        function suggestTierFromMetacritic(score) {
-            if (!score || isNaN(score)) return 'A';
-            if (score >= 90) return 'S+';
-            if (score >= 85) return 'S';
-            if (score >= 80) return 'A';
-            if (score >= 70) return 'B';
-            return 'C';
-        }
-
-        async function searchRAWG() {
-            const apiKey = getApiKey();
-            const query = document.getElementById('rawgSearchInput').value.trim();
-            const statusEl = document.getElementById('rawgSearchStatus');
-            const resultsEl = document.getElementById('rawgResults');
-            const btn = document.getElementById('btnSearchRawg');
-
-            if (!apiKey) {
-                statusEl.textContent = '⚠️ Configure sua chave da RAWG API no botão "Configurações (API Key)" primeiro.';
-                statusEl.className = 'text-xs text-amber-300 block';
-                resultsEl.classList.add('hidden');
-                return;
-            }
-            if (!query) {
-                statusEl.textContent = 'Digite o nome de um jogo para pesquisar.';
-                statusEl.className = 'text-xs text-slate-400 block';
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Buscando...';
-            statusEl.textContent = 'Consultando RAWG API...';
-            statusEl.className = 'text-xs text-indigo-300 block';
-            resultsEl.classList.add('hidden');
-
-            try {
-                const url = `https://api.rawg.io/api/games?key=${encodeURIComponent(apiKey)}&search=${encodeURIComponent(query)}&page_size=5`;
-                const res = await fetch(url);
-                if (!res.ok) {
-                    throw new Error(`Erro HTTP ${res.status} — verifique sua API Key.`);
-                }
-                const data = await res.json();
-                lastRawgResults = data.results || [];
-
-                if (lastRawgResults.length === 0) {
-                    statusEl.textContent = 'Nenhum jogo encontrado na RAWG com esse nome.';
-                    statusEl.className = 'text-xs text-slate-400 block';
-                    return;
-                }
-
-                statusEl.textContent = 'Clique em um resultado abaixo para preencher o formulário automaticamente:';
-                statusEl.className = 'text-xs text-emerald-400 block';
-
-                resultsEl.innerHTML = lastRawgResults.map((item, idx) => {
-                    const year = item.released ? item.released.slice(0, 4) : '—';
-                    const meta = item.metacritic ?? 'N/A';
-                    const genre = (item.genres && item.genres.length) ? item.genres.slice(0, 2).map(g => g.name).join('/') : 'Ação';
-                    const hours = item.playtime ? `${item.playtime}h` : '—';
-                    const cover = item.background_image || '';
-
-                    return `
-                        <button type="button" onclick="selectRawgResult(${idx})" class="w-full flex items-center gap-3 p-2 rounded-xl bg-gamer-card hover:bg-gamer-cardHover border border-gamer-border text-left transition">
-                            ${cover ? `<img src="${escapeHtml(cover)}" alt="" class="w-14 h-10 object-cover rounded-lg shrink-0 bg-slate-800">` : `<div class="w-14 h-10 rounded-lg bg-slate-800 shrink-0 flex items-center justify-center text-xs text-slate-500">🎮</div>`}
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)} <span class="text-xs font-normal text-slate-400">(${year})</span></p>
-                                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(genre)} • Metacritic: <strong class="text-amber-300">${meta}</strong> • ~${hours}</p>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
-                resultsEl.classList.remove('hidden');
-            } catch (err) {
-                console.error(err);
-                statusEl.textContent = `❌ Não foi possível buscar na RAWG: ${err.message}`;
-                statusEl.className = 'text-xs text-red-400 block';
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Buscar na RAWG';
-            }
-        }
-
-        function selectRawgResult(idx) {
-            const item = lastRawgResults[idx];
-            if (!item) return;
-
-            const genreStr = (item.genres && item.genres.length) ? item.genres.slice(0, 2).map(g => g.name).join('/') : 'Ação';
-            const meta = item.metacritic ? Number(item.metacritic) : '';
-            const suggestedTier = suggestTierFromMetacritic(meta);
-            const estimatedHours = item.playtime && item.playtime > 0 ? item.playtime : 15;
-
-            document.getElementById('inputName').value = item.name || '';
-            document.getElementById('inputGenre').value = genreStr;
-            document.getElementById('inputHours').value = estimatedHours;
-            document.getElementById('inputMetacritic').value = meta;
-            document.getElementById('inputTier').value = suggestedTier;
-            document.getElementById('inputCover').value = item.background_image || '';
-
-            showToast(`Dados de "${item.name}" preenchidos (Tier sugerido: ${suggestedTier})!`, '✨');
-        }
-
-        // ==========================================
-        // 4. ALGORITMO "FILA ANTI-TÉDIO"
-        // ==========================================
-        function getPrimaryGenre(genreStr) {
-            return (genreStr || '').split('/')[0].trim().toLowerCase();
-        }
-
-        function reorganizeQueue(showNotification = false) {
-            const playingNow = games.filter(g => g.status === 'Jogando');
-            const pool = games
-                .filter(g => g.status === 'Na Fila')
-                .map(g => ({ ...g }))
-                .sort((a, b) => {
-                    const diff = (TIER_WEIGHT[b.tier] || 0) - (TIER_WEIGHT[a.tier] || 0);
-                    if (diff !== 0) return diff;
-                    return Math.random() - 0.5;
-                });
-
-            const result = [];
-            let lastGenre = playingNow.length ? getPrimaryGenre(playingNow[playingNow.length - 1].genre) : null;
-            let lastLengthBucket = playingNow.length ? getLengthBucket(playingNow[playingNow.length - 1].hours) : null;
-
-            function getLengthBucket(h) {
-                if (h > 25) return 'long';
-                if (h < 15) return 'short';
-                return 'medium';
-            }
-
-            while (pool.length > 0) {
-                let bestIdx = 0;
-                let bestScore = -999;
-
-                const windowSize = Math.min(pool.length, 20);
-                for (let i = 0; i < windowSize; i++) {
-                    const candidate = pool[i];
-                    const candGenre = getPrimaryGenre(candidate.genre);
-                    const candBucket = getLengthBucket(candidate.hours);
-
-                    let score = (TIER_WEIGHT[candidate.tier] || 0) * 10;
-
-                    // Evita repetir gênero principal
-                    if (lastGenre && candGenre === lastGenre) {
-                        score -= 45;
-                    } else {
-                        score += 18;
-                    }
-
-                    // Intercala jogos longos (>25h) com curtos (<15h)
-                    if (lastLengthBucket === 'long' && candBucket === 'short') {
-                        score += 28;
-                    } else if (lastLengthBucket === 'short' && candBucket === 'long') {
-                        score += 22;
-                    } else if (lastLengthBucket === 'long' && candBucket === 'long') {
-                        score -= 35;
-                    }
-
-                    if (score > bestScore) {
-                        bestScore = score;
-                        bestIdx = i;
-                    }
-                }
-
-                const chosen = pool.splice(bestIdx, 1)[0];
-                result.push(chosen);
-                lastGenre = getPrimaryGenre(chosen.genre);
-                lastLengthBucket = getLengthBucket(chosen.hours);
-            }
-
-            queueOrder = [...playingNow.map(g => g.id), ...result.map(g => g.id)];
-            saveData();
-            renderAll();
-
-            if (showNotification) {
-                showToast('Fila Anti-Tédio reorganizada com sucesso!', '🔀');
-            }
-        }
-
-        // ==========================================
-        // 5. RENDERIZAÇÃO
-        // ==========================================
-        function renderAll() {
-            populateGenreFilterAndDatalist();
-            renderQueue();
-            renderLibrary();
-            renderStats();
-        }
-
-        function getTierBadgeClass(tier) {
-            switch (tier) {
-                case 'S+': return 'tier-sp';
-                case 'S': return 'tier-s';
-                case 'A': return 'tier-a';
-                case 'B': return 'tier-b';
-                default: return 'tier-c';
-            }
-        }
-
-        function getStatusBadge(status) {
-            if (status === 'Zerado') {
-                return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Zerado</span>';
-            }
-            if (status === 'Jogando') {
-                return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/20">Jogando</span>';
-            }
-            return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">Na Fila</span>';
-        }
-
-        function populateGenreFilterAndDatalist() {
-            const genres = [...new Set(games.map(g => g.genre))].sort((a, b) => a.localeCompare(b));
-            const select = document.getElementById('filterGenre');
-            const currentVal = select.value;
-
-            select.innerHTML = '<option value="">Todos os gêneros</option>' +
-                genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-            select.value = currentVal;
-
-            const datalist = document.getElementById('genreSuggestions');
-            datalist.innerHTML = genres.map(g => `<option value="${escapeHtml(g)}">`).join('');
-        }
-
-        function renderQueue() {
-            const container = document.getElementById('queueContainer');
-            const gameMap = new Map(games.map(g => [g.id, g]));
-            const orderedGames = queueOrder
-                .map(id => gameMap.get(id))
-                .filter(g => g && g.status !== 'Zerado');
-
-            document.getElementById('queueCountBadge').textContent = `${orderedGames.length} jogos na fila`;
-
-            if (orderedGames.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full bg-gamer-card border border-gamer-border rounded-2xl p-10 text-center text-slate-400">
-                        Nenhum jogo pendente na fila. Clique em <strong>Adicionar Jogo</strong> para começar!
-                    </div>`;
-                return;
-            }
-
-            container.innerHTML = orderedGames.map((game, index) => {
-                const isPlaying = game.status === 'Jogando';
-                const isLong = game.hours > 25;
-                const isShort = game.hours < 15;
-                const durationLabel = isLong ? 'Longo' : (isShort ? 'Curto' : 'Médio');
-                const durationClass = isLong ? 'bg-purple-500/15 text-purple-300' : (isShort ? 'bg-sky-500/15 text-sky-300' : 'bg-slate-700/60 text-slate-200');
-
-                return `
-                <article class="group relative flex flex-col justify-between bg-gamer-card hover:bg-gamer-cardHover border ${isPlaying ? 'border-amber-500/60 shadow-lg shadow-amber-500/10' : 'border-gamer-border'} rounded-2xl overflow-hidden transition duration-200">
-                    ${game.cover ? `
-                        <div class="h-32 w-full bg-slate-900 relative overflow-hidden">
-                            <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.parentElement.style.display='none'">
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#131823] via-transparent to-black/40"></div>
-                            <span class="absolute top-2.5 left-2.5 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${isPlaying ? 'bg-amber-500 text-slate-950' : 'bg-black/70 text-white border border-white/15 backdrop-blur-sm'}">
-                                #${index + 1}
-                            </span>
-                            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-xs font-bold ${getTierBadgeClass(game.tier)}">${game.tier}</span>
-                        </div>
-                    ` : ''}
-
-                    <div class="p-4 flex-1 flex flex-col justify-between">
-                        <div>
-                            ${!game.cover ? `
-                                <div class="flex items-center justify-between gap-2 mb-3">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${isPlaying ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
-                                            #${index + 1}
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded-md text-xs font-bold ${getTierBadgeClass(game.tier)}">${game.tier}</span>
-                                        ${isPlaying ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">Jogando</span>' : ''}
-                                    </div>
-                                    <span class="text-xs font-medium px-2 py-0.5 rounded-md ${durationClass}">
-                                        ${durationLabel} • ${game.hours}h
-                                    </span>
-                                </div>
-                            ` : `
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    ${isPlaying ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">Jogando</span>' : '<span></span>'}
-                                    <span class="text-xs font-medium px-2 py-0.5 rounded-md ${durationClass}">
-                                        ${durationLabel} • ${game.hours}h
-                                    </span>
-                                </div>
-                            `}
-
-                            <h3 class="text-base font-bold text-white group-hover:text-indigo-300 transition leading-snug">${escapeHtml(game.name)}</h3>
-                            <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
-                                <span>${escapeHtml(game.genre)}</span>
-                                ${game.metacritic ? `<span class="text-slate-600">•</span><span class="text-amber-300 font-semibold">★ ${game.metacritic}</span>` : ''}
-                            </p>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-gamer-border/70">
-                            <div class="flex items-center gap-1.5">
-                                ${!isPlaying ? `
-                                    <button onclick="changeStatus('${game.id}', 'Jogando')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold transition">
-                                        Jogando
-                                    </button>
-                                ` : `
-                                    <button onclick="changeStatus('${game.id}', 'Na Fila')" class="px-2.5 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-                                        Pausar
-                                    </button>
-                                `}
-                                <button onclick="changeStatus('${game.id}', 'Zerado')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition">
-                                    ✓ Zerado
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="openModal('${game.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition" title="Editar">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                </button>
-                                <button onclick="confirmDelete('${game.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition" title="Excluir">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                `;
-            }).join('');
-        }
-
-        function renderLibrary() {
-            const search = document.getElementById('filterSearch').value.toLowerCase().trim();
-            const tier = document.getElementById('filterTier').value;
-            const genre = document.getElementById('filterGenre').value;
-            const status = document.getElementById('filterStatus').value;
-
-            const filtered = games.filter(g => {
-                if (search && !g.name.toLowerCase().includes(search) && !g.genre.toLowerCase().includes(search)) return false;
-                if (tier && g.tier !== tier) return false;
-                if (genre && g.genre !== genre) return false;
-                if (status && g.status !== status) return false;
-                return true;
-            }).sort((a, b) => (TIER_WEIGHT[b.tier] || 0) - (TIER_WEIGHT[a.tier] || 0) || a.name.localeCompare(b.name));
-
-            const tbody = document.getElementById('libraryTableBody');
-            const emptyState = document.getElementById('libraryEmptyState');
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            tbody.innerHTML = filtered.map(game => `
-                <tr class="hover:bg-gamer-cardHover/60 transition">
-                    <td class="py-3 px-4 font-semibold text-white whitespace-nowrap">${escapeHtml(game.name)}</td>
-                    <td class="py-3 px-4 text-slate-300 whitespace-nowrap">${escapeHtml(game.genre)}</td>
-                    <td class="py-3 px-4 text-center">
-                        <span class="inline-block px-2 py-0.5 rounded-md text-xs font-bold ${getTierBadgeClass(game.tier)}">${game.tier}</span>
-                    </td>
-                    <td class="py-3 px-4 text-center text-amber-300 font-medium">${game.metacritic ? game.metacritic : '—'}</td>
-                    <td class="py-3 px-4 text-center text-slate-300">${game.hours}h</td>
-                    <td class="py-3 px-4">${getStatusBadge(game.status)}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1">
-                            ${game.status !== 'Zerado' ? `
-                                <button onclick="changeStatus('${game.id}', 'Zerado')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition" title="Marcar como Zerado">✓</button>
-                            ` : `
-                                <button onclick="changeStatus('${game.id}', 'Na Fila')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-semibold transition" title="Voltar para a Fila">↺</button>
-                            `}
-                            <button onclick="openModal('${game.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition" title="Editar">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                            </button>
-                            <button onclick="confirmDelete('${game.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition" title="Excluir">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function renderStats() {
-            const total = games.length;
-            const beat = games.filter(g => g.status === 'Zerado').length;
-            const playing = games.filter(g => g.status === 'Jogando').length;
-            const totalHours = games.reduce((sum, g) => sum + (Number(g.hours) || 0), 0);
-            const hoursLeft = games
-                .filter(g => g.status !== 'Zerado')
-                .reduce((sum, g) => sum + (Number(g.hours) || 0), 0);
-            const pct = total > 0 ? Math.round((beat / total) * 100) : 0;
-
-            document.getElementById('statTotal').textContent = total;
-            document.getElementById('statBeat').textContent = beat;
-            document.getElementById('statBeatPct').textContent = `${pct}% concluído`;
-            document.getElementById('statPlaying').textContent = playing;
-            document.getElementById('statHoursLeft').textContent = `${hoursLeft}h`;
-            document.getElementById('statHoursTotal').textContent = `de ${totalHours}h totais`;
-            document.getElementById('progressBar').style.width = `${pct}%`;
-            document.getElementById('progressSummary').textContent = `${beat} de ${total} jogos zerados`;
-
-            const tiers = ['S+', 'S', 'A', 'B', 'C'];
-            document.getElementById('tierBreakdown').innerHTML = tiers.map(t => {
-                const count = games.filter(g => g.tier === t).length;
-                const tBeat = games.filter(g => g.tier === t && g.status === 'Zerado').length;
-                return `
-                    <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded font-bold ${getTierBadgeClass(t)} w-9 text-center">${t}</span>
-                            <span class="text-slate-300">${count} jogos</span>
-                        </div>
-                        <span class="text-emerald-400 font-medium">${tBeat} zerados</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // 6. AÇÕES DE INTERFACE & CRUD
-        // ==========================================
-        function switchTab(tab) {
-            const views = { queue: 'viewQueue', library: 'viewLibrary', stats: 'viewStats' };
-            const tabs = { queue: 'tabQueue', library: 'tabLibrary', stats: 'tabStats' };
-
-            Object.keys(views).forEach(k => {
-                document.getElementById(views[k]).classList.toggle('hidden', k !== tab);
-                const btn = document.getElementById(tabs[k]);
-                if (k === tab) {
-                    btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow';
-                } else {
-                    btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:bg-gamer-cardHover hover:text-white';
-                }
-            });
-        }
-
-        function changeStatus(id, newStatus) {
-            const game = games.find(g => g.id === id);
-            if (!game) return;
-            game.status = newStatus;
-
-            if (newStatus === 'Jogando') {
-                queueOrder = [id, ...queueOrder.filter(qid => qid !== id)];
-            } else if (newStatus === 'Zerado') {
-                queueOrder = queueOrder.filter(qid => qid !== id);
-            } else if (newStatus === 'Na Fila' && !queueOrder.includes(id)) {
-                queueOrder.push(id);
-            }
-
-            saveData();
-            renderAll();
-            showToast(`"${game.name}" marcado como: ${newStatus}`, newStatus === 'Zerado' ? '🏆' : '🎮');
-        }
-
-        function openModal(id = null) {
-            const modal = document.getElementById('gameModal');
-            document.getElementById('gameForm').reset();
-            document.getElementById('rawgSearchInput').value = '';
-            document.getElementById('rawgSearchStatus').classList.add('hidden');
-            document.getElementById('rawgResults').classList.add('hidden');
-            document.getElementById('rawgResults').innerHTML = '';
-
-            if (id) {
-                const game = games.find(g => g.id === id);
-                if (!game) return;
-                document.getElementById('modalTitle').textContent = 'Editar Jogo';
-                document.getElementById('editGameId').value = game.id;
-                document.getElementById('inputName').value = game.name;
-                document.getElementById('inputGenre').value = game.genre;
-                document.getElementById('inputHours').value = game.hours;
-                document.getElementById('inputTier').value = game.tier;
-                document.getElementById('inputMetacritic').value = game.metacritic || '';
-                document.getElementById('inputStatus').value = game.status;
-                document.getElementById('inputCover').value = game.cover || '';
-            } else {
-                document.getElementById('modalTitle').textContent = 'Adicionar Jogo';
-                document.getElementById('editGameId').value = '';
-                document.getElementById('inputTier').value = 'A';
-                document.getElementById('inputStatus').value = 'Na Fila';
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('gameModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveGame(e) {
-            e.preventDefault();
-            const id = document.getElementById('editGameId').value;
-            const metaRaw = document.getElementById('inputMetacritic').value.trim();
-
-            const gameData = {
-                name: document.getElementById('inputName').value.trim(),
-                genre: document.getElementById('inputGenre').value.trim(),
-                hours: Math.max(1, parseInt(document.getElementById('inputHours').value, 10) || 1),
-                tier: document.getElementById('inputTier').value,
-                metacritic: metaRaw ? Math.min(100, Math.max(0, parseInt(metaRaw, 10))) : null,
-                status: document.getElementById('inputStatus').value,
-                cover: document.getElementById('inputCover').value.trim()
-            };
-
-            const autoReorg = document.getElementById('autoReorgCheckbox').checked;
-
-            if (id) {
-                const idx = games.findIndex(g => g.id === id);
-                if (idx !== -1) {
-                    games[idx] = { ...games[idx], ...gameData };
-                    syncQueueOrder();
-                    showToast('Jogo atualizado!', '✏️');
-                }
-            } else {
-                const newId = 'g_' + Date.now();
-                games.push({ id: newId, ...gameData });
-                if (gameData.status !== 'Zerado') {
-                    queueOrder.push(newId);
-                }
-                showToast(`"${gameData.name}" adicionado!`, '➕');
-            }
-
-            if (autoReorg) {
-                reorganizeQueue(false);
-            } else {
-                saveData();
-                renderAll();
-            }
-            closeModal();
-        }
-
-        function confirmDelete(id) {
-            const game = games.find(g => g.id === id);
-            if (!game) return;
-            openConfirmModal(
-                'Excluir Jogo',
-                `Tem certeza que deseja remover "${game.name}" da sua biblioteca?`,
-                () => {
-                    games = games.filter(g => g.id !== id);
-                    queueOrder = queueOrder.filter(qid => qid !== id);
-                    saveData();
-                    renderAll();
-                    showToast('Jogo removido.', '🗑️');
-                }
-            );
-        }
-
-        function resetToDefaultPrompt() {
-            openConfirmModal(
-                'Restaurar Lista Inicial',
-                'Isso vai substituir sua biblioteca atual pelos 51 jogos pré-carregados. Deseja continuar?',
-                () => {
-                    games = JSON.parse(JSON.stringify(DEFAULT_GAMES));
-                    reorganizeQueue(false);
-                    showToast('Lista inicial (51 jogos) restaurada!', '↺');
-                }
-            );
-        }
-
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            confirmCallback = onConfirm;
-            const modal = document.getElementById('confirmModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirmModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            confirmCallback = null;
-        }
-
-        document.getElementById('confirmActionBtn').addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
-            closeConfirmModal();
-        });
-
-        // ==========================================
-        // 7. BACKUP JSON (EXPORTAR / IMPORTAR)
-        // ==========================================
-        function exportJSON() {
-            const payload = {
-                app: 'Minha Biblioteca de Jogos & Fila de Zeramento',
-                exportedAt: new Date().toISOString(),
-                games,
-                queueOrder
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `backup_biblioteca_jogos_${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON exportado!', '💾');
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (Array.isArray(data.games)) {
-                        games = data.games;
-                        queueOrder = Array.isArray(data.queueOrder) ? data.queueOrder : [];
-                        syncQueueOrder();
-                        renderAll();
-                        showToast(`Backup importado (${games.length} jogos)!`, '✅');
-                    } else {
-                        showToast('Arquivo JSON inválido.', '⚠️');
-                    }
-                } catch (err) {
-                    showToast('Erro ao ler o arquivo JSON.', '❌');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        // ==========================================
-        // 8. UTILITÁRIOS
-        // ==========================================
-        let toastTimer;
-        function showToast(text, icon = 'ℹ️') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastText').textContent = text;
-            document.getElementById('toastIcon').textContent = icon;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 3000);
-        }
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        window.addEventListener('DOMContentLoaded', init);
-    </script>
+      </article>
+    `).join("");
+  }
+
+  function renderStats() {
+    const total = games.length;
+    const zerados = games.filter(g => g.status === "Zerado").length;
+    const jogando = games.filter(g => g.status === "Jogando").length;
+    const fila = games.filter(g => g.status === "Fila").length;
+    const horasRestantes = games.filter(g => g.status !== "Zerado").reduce((s, g) => s + (Number(g.hours) || 0), 0);
+    const semCapa = games.filter(g => !g.cover || g.cover.trim() === "").length;
+
+    document.getElementById("statsContainer").innerHTML = `
+      <div class="stat-card"><div class="num">${total}</div><div class="lbl">Total de Jogos</div></div>
+      <div class="stat-card"><div class="num" style="color:#4ade80;">${zerados}</div><div class="lbl">Zerados</div></div>
+      <div class="stat-card"><div class="num" style="color:#facc15;">${jogando}</div><div class="lbl">Jogando</div></div>
+      <div class="stat-card"><div class="num">${fila}</div><div class="lbl">Na Fila</div></div>
+      <div class="stat-card"><div class="num">${horasRestantes}h</div><div class="lbl">Horas Restantes</div></div>
+      <div class="stat-card"><div class="num" style="color:#c084fc;">${semCapa}</div><div class="lbl">Sem Capa</div></div>
+    `;
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(games, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "biblioteca_jogos_backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!Array.isArray(parsed)) throw new Error();
+        games = parsed;
+        saveGames();
+        render();
+        alert("Backup importado com sucesso!");
+      } catch {
+        alert("Arquivo JSON inválido.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  updateApiDot();
+  render();
+</script>
 </body>
 </html>
