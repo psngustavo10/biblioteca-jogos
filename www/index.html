@@ -108,7 +108,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .btn-secondary-wide {
       background: var(--surface);
@@ -125,13 +125,25 @@
       gap: 6px;
     }
     .btn-secondary-wide.covers { border-color: rgba(139, 92, 246, 0.55); color: #c4b5fd; }
+    .btn-secondary-wide.retry { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; grid-column: span 2; display: none; }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .toggle-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #e2e8f0; }
 
     /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .tab-btn {
       flex: 1;
       background: var(--surface);
@@ -180,7 +192,6 @@
       font-size: 0.8rem;
     }
 
-    .hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
     .count-pill {
       display: inline-block;
       background: rgba(124, 58, 237, 0.18);
@@ -193,7 +204,13 @@
       margin-bottom: 12px;
     }
 
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filters .full { grid-column: span 2; }
     input, select, textarea {
       background: var(--surface);
       color: var(--text);
@@ -202,6 +219,7 @@
       padding: 9px 10px;
       font-size: 0.84rem;
       outline: none;
+      width: 100%;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--purple-light); }
 
@@ -219,6 +237,10 @@
     .card.is-playing {
       background: linear-gradient(180deg, rgba(217, 119, 6, 0.08), var(--card-playing));
       border-color: rgba(217, 119, 6, 0.65);
+    }
+    .card.is-pinned {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15) inset;
     }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -245,8 +267,16 @@
     .st-Jogando { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .st-Zerado  { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .st-Pausado { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .pin-badge  { font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
 
-    .pace-pill { font-size: 0.73rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .pace-pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
     .pace-Curto { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
     .pace-Médio { background: rgba(16, 185, 129, 0.15); color: #34d399; }
     .pace-Longo { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
@@ -265,16 +295,26 @@
     .card-title { font-size: 1.05rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
     .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
     .card-sub .star { color: #fbbf24; font-weight: 700; }
+    .plat-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
 
-    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
+    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; }
     .act-left { display: flex; gap: 6px; flex-wrap: wrap; }
-    .act-right { display: flex; gap: 8px; }
+    .act-right { display: flex; gap: 6px; align-items: center; }
 
-    .btn-act { border: none; border-radius: 9px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .btn-act { border: none; border-radius: 9px; padding: 7px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
     .btn-play { background: rgba(217, 119, 6, 0.18); color: #fbbf24; border: 1px solid rgba(217, 119, 6, 0.35); }
     .btn-pause { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); }
     .btn-done { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
     .btn-small-icon { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem; padding: 4px; }
+    .btn-small-icon.pinned { color: #38bdf8; }
     .btn-small-icon.del { color: #f87171; }
 
     /* Stats */
@@ -291,8 +331,8 @@
       padding: 14px;
       text-align: center;
     }
-    .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--blue); }
-    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .stat-num { font-size: 1.45rem; font-weight: 800; color: var(--blue); }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .stat-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -305,6 +345,7 @@
     .bar-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 3px; }
     .bar-track { height: 8px; background: #0b0f19; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .bar-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
 
     /* Modal */
     .modal-backdrop {
@@ -338,12 +379,11 @@
     }
     .fg { margin-bottom: 10px; }
     .fg label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-    .fg input, .fg select, .fg textarea { width: 100%; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .search-results {
       margin-top: 6px;
-      max-height: 200px;
+      max-height: 220px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -352,7 +392,7 @@
     }
     .s-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid var(--border); cursor: pointer; }
     .s-item:last-child { border-bottom: none; }
-    .s-item img { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; }
+    .s-item img { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; background: #1e293b; }
     .s-item .t { font-size: 0.82rem; font-weight: 700; }
     .s-item .m { font-size: 0.72rem; color: var(--muted); }
   </style>
@@ -369,7 +409,7 @@
     </div>
     <div class="header-text">
       <h1>Minha Biblioteca de Jogos &amp; Fila de Zeramento</h1>
-      <p>RAWG API Integrada • Fila Anti-Tédio • Offline via LocalStorage</p>
+      <p>RAWG API Integrada • Fila Inteligente • Offline via LocalStorage</p>
     </div>
   </header>
 
@@ -385,8 +425,17 @@
   </div>
 
   <div class="secondary-row">
-    <button class="btn-secondary-wide covers" id="btnCovers" onclick="fetchMissingCovers()">🖼️ Buscar Capas Faltantes</button>
-    <button class="btn-secondary-wide" onclick="sortFirstVersionQueue(true)">↕️ Ordenar Fila</button>
+    <button class="btn-secondary-wide covers" id="btnCovers" onclick="fetchMissingCovers(false)">🖼️ Buscar Capas Faltantes</button>
+    <button class="btn-secondary-wide" onclick="sortQueue(true)">↕️ Ordenar Fila</button>
+    <button class="btn-secondary-wide retry" id="btnRetryFailed" onclick="fetchMissingCovers(true)">↻ Tentar só os pendentes</button>
+  </div>
+
+  <div class="toggle-row">
+    <label>
+      <input type="checkbox" id="toggleNoFranchise" onchange="toggleFranchiseRule()" style="width:auto;" />
+      Evitar mesma franquia seguida
+    </label>
+    <span id="coverStatusMini"></span>
   </div>
 
   <div class="tabs">
@@ -402,14 +451,10 @@
   </div>
 
   <section id="viewQueue">
-    <p class="hint">
-      Ordenação da primeira versão: prioriza <strong>Jogando</strong>, depois <strong>Tier</strong> (S+ → C) e <strong>duração</strong>.
-    </p>
-
     <div class="count-pill" id="queueCountPill">0 jogos na fila</div>
 
     <div class="filters">
-      <input id="searchInput" type="text" placeholder="Filtrar jogo..." oninput="render()" style="flex:1; min-width:140px;" />
+      <input id="searchInput" class="full" type="text" placeholder="Filtrar por nome..." oninput="render()" />
       <select id="statusFilter" onchange="render()">
         <option value="ACTIVE">Fila + Jogando</option>
         <option value="ALL">Todos</option>
@@ -417,6 +462,21 @@
         <option value="Fila">Fila</option>
         <option value="Pausado">Pausado</option>
         <option value="Zerado">Zerado</option>
+      </select>
+      <select id="paceFilter" onchange="render()">
+        <option value="ALL">Todos ritmos</option>
+        <option value="Curto">Curto (&lt;15h)</option>
+        <option value="Médio">Médio (15–35h)</option>
+        <option value="Longo">Longo (&gt;35h)</option>
+      </select>
+      <select id="platformFilter" class="full" onchange="render()">
+        <option value="ALL">Todas lojas / plataformas</option>
+        <option value="Steam">Steam</option>
+        <option value="Epic">Epic Games</option>
+        <option value="GOG">GOG</option>
+        <option value="Game Pass">Xbox Game Pass</option>
+        <option value="Ubisoft">Ubisoft Connect</option>
+        <option value="Outro">Outro / Não definido</option>
       </select>
     </div>
 
@@ -443,6 +503,32 @@
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
       <button class="btn-act btn-pause" onclick="clearApiKey()">Limpar</button>
       <button class="btn-act btn-done" onclick="saveApiKey()">Salvar Chave</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Troca Rápida de Capa -->
+<div id="coverModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="coverModalTitle">Trocar Capa</strong>
+      <button class="btn-act btn-pause" onclick="closeCoverModal()">Fechar</button>
+    </div>
+    <input type="hidden" id="coverTargetId" />
+    <div class="fg">
+      <label>Buscar outra arte na RAWG (mostra ano de lançamento):</label>
+      <div style="display:flex; gap:6px;">
+        <input id="coverQuery" type="text" placeholder="Nome do jogo..." />
+        <button class="btn-act btn-play" type="button" onclick="searchCoverOnly()">Buscar</button>
+      </div>
+      <div id="coverResults" class="search-results"></div>
+    </div>
+    <div class="fg">
+      <label>Ou cole uma URL direta de imagem:</label>
+      <input id="coverManualUrl" type="text" placeholder="https://..." />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-act btn-done" onclick="saveManualCover()">Salvar Capa</button>
     </div>
   </div>
 </div>
@@ -477,6 +563,12 @@
         <input id="gHours" type="number" min="1" value="12" />
       </div>
     </div>
+    <div class="fg">
+      <label style="display:flex; align-items:center; gap:8px; color:#e2e8f0; cursor:pointer;">
+        <input id="gHoursLocked" type="checkbox" style="width:auto;" />
+        Duração confirmada (não sobrescrever via API)
+      </label>
+    </div>
     <div class="row2">
       <div class="fg">
         <label>Tier</label>
@@ -500,13 +592,24 @@
     </div>
     <div class="row2">
       <div class="fg">
+        <label>Loja / Plataforma</label>
+        <select id="gPlatform">
+          <option value="Steam">Steam</option>
+          <option value="Epic">Epic Games</option>
+          <option value="GOG">GOG</option>
+          <option value="Game Pass">Xbox Game Pass</option>
+          <option value="Ubisoft">Ubisoft Connect</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="fg">
         <label>Nota (0-100)</label>
         <input id="gScore" type="number" min="0" max="100" />
       </div>
-      <div class="fg">
-        <label>URL da Capa</label>
-        <input id="gCover" type="text" placeholder="https://..." />
-      </div>
+    </div>
+    <div class="fg">
+      <label>URL da Capa</label>
+      <input id="gCover" type="text" placeholder="https://..." />
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
       <button class="btn-act btn-done" onclick="saveGame()">Salvar Jogo</button>
@@ -515,73 +618,77 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "biblioteca_jogos_v6";
-  const LEGACY_KEYS = ["biblioteca_jogos_v5", "biblioteca_jogos_v4", "biblioteca_jogos_v3", "biblioteca_jogos_v2"];
+  const STORAGE_KEY = "biblioteca_jogos_v7";
+  const LEGACY_KEYS = ["biblioteca_jogos_v6", "biblioteca_jogos_v5", "biblioteca_jogos_v4", "biblioteca_jogos_v3", "biblioteca_jogos_v2"];
+  const SETTINGS_KEY = "biblioteca_jogos_settings_v1";
+  const FAILED_KEY = "biblioteca_jogos_failed_covers";
   const API_KEY_STORAGE = "rawg_api_key";
 
   const DEFAULT_GAMES = [
-    { id: 1, title: "Mafia: Definitive Edition", genre: "Ação/Narrativa", hours: 11, tier: "S", status: "Jogando", score: 78, cover: "" },
-    { id: 2, title: "The Witcher 3: Wild Hunt", genre: "RPG", hours: 80, tier: "S+", status: "Fila", score: 93, cover: "" },
-    { id: 3, title: "Celeste", genre: "Plataforma 2D", hours: 8, tier: "S+", status: "Fila", score: 88, cover: "" },
-    { id: 4, title: "Red Dead Redemption 2", genre: "Ação/Mundo Aberto", hours: 50, tier: "S+", status: "Fila", score: 97, cover: "" },
-    { id: 5, title: "BioShock", genre: "FPS/Narrativa", hours: 12, tier: "S+", status: "Fila", score: 96, cover: "" },
-    { id: 6, title: "BioShock 2", genre: "FPS/Narrativa", hours: 11, tier: "A", status: "Fila", score: 88, cover: "" },
-    { id: 7, title: "BioShock Infinite", genre: "FPS/Narrativa", hours: 12, tier: "S", status: "Fila", score: 94, cover: "" },
-    { id: 8, title: "Death Stranding", genre: "Aventura/Sci-Fi", hours: 40, tier: "S", status: "Fila", score: 86, cover: "" },
-    { id: 9, title: "Deathloop", genre: "FPS/Ação", hours: 16, tier: "A", status: "Fila", score: 88, cover: "" },
-    { id: 10, title: "Dragon Age: Inquisition", genre: "RPG", hours: 46, tier: "A", status: "Fila", score: 85, cover: "" },
-    { id: 11, title: "Dying Light", genre: "Sobrevivência/Ação", hours: 18, tier: "S", status: "Fila", score: 75, cover: "" },
-    { id: 12, title: "Fallout 3", genre: "RPG", hours: 23, tier: "S", status: "Fila", score: 91, cover: "" },
-    { id: 13, title: "Fallout: New Vegas", genre: "RPG", hours: 27, tier: "S+", status: "Fila", score: 84, cover: "" },
-    { id: 14, title: "Frostpunk", genre: "Estratégia/Sobrev.", hours: 11, tier: "S", status: "Fila", score: 84, cover: "" },
-    { id: 15, title: "Ghostrunner", genre: "Ação/Parkour", hours: 7, tier: "A", status: "Fila", score: 81, cover: "" },
-    { id: 16, title: "Ghostrunner 2", genre: "Ação/Parkour", hours: 8, tier: "A", status: "Fila", score: 80, cover: "" },
-    { id: 17, title: "Ghostwire: Tokyo", genre: "Ação/Sobrenatural", hours: 11, tier: "B", status: "Fila", score: 75, cover: "" },
-    { id: 18, title: "High on Life", genre: "FPS/Comédia", hours: 10, tier: "B", status: "Fila", score: 69, cover: "" },
-    { id: 19, title: "Hogwarts Legacy", genre: "RPG/Mundo Aberto", hours: 26, tier: "A", status: "Fila", score: 84, cover: "" },
-    { id: 20, title: "Kingdom Come: Deliverance", genre: "RPG", hours: 42, tier: "S", status: "Fila", score: 76, cover: "" },
-    { id: 21, title: "Loop Hero", genre: "Roguelike/Indie", hours: 12, tier: "A", status: "Fila", score: 82, cover: "" },
-    { id: 22, title: "Metro 2033 Redux", genre: "FPS/Terror", hours: 9, tier: "S", status: "Fila", score: 81, cover: "" },
-    { id: 23, title: "Metro: Last Light Redux", genre: "FPS/Terror", hours: 10, tier: "S", status: "Fila", score: 82, cover: "" },
-    { id: 24, title: "Nioh", genre: "Soulslike", hours: 36, tier: "A", status: "Fila", score: 88, cover: "" },
-    { id: 25, title: "Prey", genre: "Immersive Sim/FPS", hours: 16, tier: "S", status: "Fila", score: 82, cover: "" },
-    { id: 26, title: "Remnant: From the Ashes", genre: "Soulslike/Shooter", hours: 13, tier: "A", status: "Fila", score: 78, cover: "" },
-    { id: 27, title: "Rise of the Tomb Raider", genre: "Ação/Aventura", hours: 14, tier: "A", status: "Fila", score: 86, cover: "" },
-    { id: 28, title: "Shadow of the Tomb Raider", genre: "Ação/Aventura", hours: 13, tier: "A", status: "Fila", score: 77, cover: "" },
-    { id: 29, title: "Sifu", genre: "Ação/Luta", hours: 8, tier: "S", status: "Fila", score: 81, cover: "" },
-    { id: 30, title: "The Callisto Protocol", genre: "Terror", hours: 9, tier: "B", status: "Fila", score: 69, cover: "" },
-    { id: 31, title: "The Evil Within", genre: "Terror", hours: 15, tier: "A", status: "Fila", score: 75, cover: "" },
-    { id: 32, title: "The Outer Worlds", genre: "RPG/FPS", hours: 14, tier: "A", status: "Fila", score: 82, cover: "" },
-    { id: 33, title: "Vampyr", genre: "RPG/Ação", hours: 17, tier: "B", status: "Fila", score: 70, cover: "" },
-    { id: 34, title: "Dark Souls II", genre: "Soulslike", hours: 45, tier: "A", status: "Fila", score: 91, cover: "" },
-    { id: 35, title: "Dark Souls III", genre: "Soulslike", hours: 32, tier: "S+", status: "Fila", score: 89, cover: "" },
-    { id: 36, title: "Devil May Cry 5", genre: "Hack and Slash", hours: 11, tier: "S", status: "Fila", score: 88, cover: "" },
-    { id: 37, title: "Disco Elysium", genre: "RPG/Narrativa", hours: 22, tier: "S+", status: "Fila", score: 91, cover: "" },
-    { id: 38, title: "Green Hell", genre: "Sobrevivência", hours: 18, tier: "A", status: "Fila", score: 78, cover: "" },
-    { id: 39, title: "Grim Dawn", genre: "ARPG", hours: 28, tier: "A", status: "Fila", score: 83, cover: "" },
-    { id: 40, title: "Moonlighter", genre: "Roguelike/Indie", hours: 14, tier: "A", status: "Fila", score: 74, cover: "" },
-    { id: 41, title: "Subnautica", genre: "Sobrevivência", hours: 30, tier: "S+", status: "Fila", score: 87, cover: "" },
-    { id: 42, title: "Subnautica: Below Zero", genre: "Sobrevivência", hours: 18, tier: "A", status: "Fila", score: 82, cover: "" },
-    { id: 43, title: "The Elder Scrolls V: Skyrim", genre: "RPG", hours: 34, tier: "S+", status: "Fila", score: 94, cover: "" },
-    { id: 44, title: "The Forest", genre: "Sobrevivência/Terror", hours: 16, tier: "A", status: "Fila", score: 83, cover: "" },
-    { id: 45, title: "V Rising", genre: "Sobrevivência/ARPG", hours: 30, tier: "A", status: "Fila", score: 83, cover: "" },
-    { id: 46, title: "Hitman: Absolution", genre: "Furtivo/Ação", hours: 10, tier: "B", status: "Fila", score: 79, cover: "" },
-    { id: 47, title: "Journey to the Savage Planet", genre: "Aventura/FPS", hours: 7, tier: "B", status: "Fila", score: 74, cover: "" },
-    { id: 48, title: "Mafia II: Definitive Edition", genre: "Ação/Narrativa", hours: 12, tier: "A", status: "Fila", score: 74, cover: "" },
-    { id: 49, title: "Mafia III: Definitive Edition", genre: "Ação/Mundo Aberto", hours: 25, tier: "B", status: "Fila", score: 62, cover: "" },
-    { id: 50, title: "Middle-earth: Shadow of Mordor", genre: "Ação/Mundo Aberto", hours: 16, tier: "S", status: "Fila", score: 84, cover: "" },
-    { id: 51, title: "Middle-earth: Shadow of War", genre: "Ação/Mundo Aberto", hours: 21, tier: "A", status: "Fila", score: 80, cover: "" },
-    { id: 52, title: "Tom Clancy's Ghost Recon Wildlands", genre: "Tático/Mundo Aberto", hours: 27, tier: "A", status: "Fila", score: 70, cover: "" },
-    { id: 53, title: "Alan Wake", genre: "Terror/Narrativa", hours: 11, tier: "S", status: "Fila", score: 83, cover: "" },
-    { id: 54, title: "Assassin's Creed Valhalla", genre: "RPG/Mundo Aberto", hours: 60, tier: "A", status: "Fila", score: 80, cover: "" },
-    { id: 55, title: "Graveyard Keeper", genre: "Simulação/Indie", hours: 35, tier: "A", status: "Fila", score: 69, cover: "" },
-    { id: 56, title: "Terraria", genre: "Sandbox/Indie", hours: 40, tier: "S+", status: "Fila", score: 83, cover: "" },
-    { id: 57, title: "Vampire Survivors", genre: "Roguelike/Indie", hours: 10, tier: "S", status: "Fila", score: 86, cover: "" },
-    { id: 58, title: "Watch Dogs 2", genre: "Ação/Mundo Aberto", hours: 19, tier: "A", status: "Fila", score: 82, cover: "" }
+    { id: 1, title: "Mafia: Definitive Edition", genre: "Ação/Narrativa", hours: 11, tier: "S", status: "Jogando", score: 78, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 2, title: "The Witcher 3: Wild Hunt", genre: "RPG", hours: 80, tier: "S+", status: "Fila", score: 93, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 3, title: "Celeste", genre: "Plataforma 2D", hours: 8, tier: "S+", status: "Fila", score: 88, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 4, title: "Red Dead Redemption 2", genre: "Ação/Mundo Aberto", hours: 50, tier: "S+", status: "Fila", score: 97, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 5, title: "BioShock", genre: "FPS/Narrativa", hours: 12, tier: "S+", status: "Fila", score: 96, cover: "", platform: "Epic", pinned: false, hoursLocked: false },
+    { id: 6, title: "BioShock 2", genre: "FPS/Narrativa", hours: 11, tier: "A", status: "Fila", score: 88, cover: "", platform: "Epic", pinned: false, hoursLocked: false },
+    { id: 7, title: "BioShock Infinite", genre: "FPS/Narrativa", hours: 12, tier: "S", status: "Fila", score: 94, cover: "", platform: "Epic", pinned: false, hoursLocked: false },
+    { id: 8, title: "Death Stranding", genre: "Aventura/Sci-Fi", hours: 40, tier: "S", status: "Fila", score: 86, cover: "", platform: "Epic", pinned: false, hoursLocked: false },
+    { id: 9, title: "Deathloop", genre: "FPS/Ação", hours: 16, tier: "A", status: "Fila", score: 88, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 10, title: "Dragon Age: Inquisition", genre: "RPG", hours: 46, tier: "A", status: "Fila", score: 85, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 11, title: "Dying Light", genre: "Sobrevivência/Ação", hours: 18, tier: "S", status: "Fila", score: 75, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 12, title: "Fallout 3", genre: "RPG", hours: 23, tier: "S", status: "Fila", score: 91, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 13, title: "Fallout: New Vegas", genre: "RPG", hours: 27, tier: "S+", status: "Fila", score: 84, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 14, title: "Frostpunk", genre: "Estratégia/Sobrev.", hours: 11, tier: "S", status: "Fila", score: 84, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 15, title: "Ghostrunner", genre: "Ação/Parkour", hours: 7, tier: "A", status: "Fila", score: 81, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 16, title: "Ghostrunner 2", genre: "Ação/Parkour", hours: 8, tier: "A", status: "Fila", score: 80, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 17, title: "Ghostwire: Tokyo", genre: "Ação/Sobrenatural", hours: 11, tier: "B", status: "Fila", score: 75, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 18, title: "High on Life", genre: "FPS/Comédia", hours: 10, tier: "B", status: "Fila", score: 69, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 19, title: "Hogwarts Legacy", genre: "RPG/Mundo Aberto", hours: 26, tier: "A", status: "Fila", score: 84, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 20, title: "Kingdom Come: Deliverance", genre: "RPG", hours: 42, tier: "S", status: "Fila", score: 76, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 21, title: "Loop Hero", genre: "Roguelike/Indie", hours: 12, tier: "A", status: "Fila", score: 82, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 22, title: "Metro 2033 Redux", genre: "FPS/Terror", hours: 9, tier: "S", status: "Fila", score: 81, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 23, title: "Metro: Last Light Redux", genre: "FPS/Terror", hours: 10, tier: "S", status: "Fila", score: 82, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 24, title: "Nioh", genre: "Soulslike", hours: 36, tier: "A", status: "Fila", score: 88, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 25, title: "Prey", genre: "Immersive Sim/FPS", hours: 16, tier: "S", status: "Fila", score: 82, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 26, title: "Remnant: From the Ashes", genre: "Soulslike/Shooter", hours: 13, tier: "A", status: "Fila", score: 78, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 27, title: "Rise of the Tomb Raider", genre: "Ação/Aventura", hours: 14, tier: "A", status: "Fila", score: 86, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 28, title: "Shadow of the Tomb Raider", genre: "Ação/Aventura", hours: 13, tier: "A", status: "Fila", score: 77, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 29, title: "Sifu", genre: "Ação/Luta", hours: 8, tier: "S", status: "Fila", score: 81, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 30, title: "The Callisto Protocol", genre: "Terror", hours: 9, tier: "B", status: "Fila", score: 69, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 31, title: "The Evil Within", genre: "Terror", hours: 15, tier: "A", status: "Fila", score: 75, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 32, title: "The Outer Worlds", genre: "RPG/FPS", hours: 14, tier: "A", status: "Fila", score: 82, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 33, title: "Vampyr", genre: "RPG/Ação", hours: 17, tier: "B", status: "Fila", score: 70, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 34, title: "Dark Souls II", genre: "Soulslike", hours: 45, tier: "A", status: "Fila", score: 91, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 35, title: "Dark Souls III", genre: "Soulslike", hours: 32, tier: "S+", status: "Fila", score: 89, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 36, title: "Devil May Cry 5", genre: "Hack and Slash", hours: 11, tier: "S", status: "Fila", score: 88, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 37, title: "Disco Elysium", genre: "RPG/Narrativa", hours: 22, tier: "S+", status: "Fila", score: 91, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 38, title: "Green Hell", genre: "Sobrevivência", hours: 18, tier: "A", status: "Fila", score: 78, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 39, title: "Grim Dawn", genre: "ARPG", hours: 28, tier: "A", status: "Fila", score: 83, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 40, title: "Moonlighter", genre: "Roguelike/Indie", hours: 14, tier: "A", status: "Fila", score: 74, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 41, title: "Subnautica", genre: "Sobrevivência", hours: 30, tier: "S+", status: "Fila", score: 87, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 42, title: "Subnautica: Below Zero", genre: "Sobrevivência", hours: 18, tier: "A", status: "Fila", score: 82, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 43, title: "The Elder Scrolls V: Skyrim", genre: "RPG", hours: 34, tier: "S+", status: "Fila", score: 94, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 44, title: "The Forest", genre: "Sobrevivência/Terror", hours: 16, tier: "A", status: "Fila", score: 83, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 45, title: "V Rising", genre: "Sobrevivência/ARPG", hours: 30, tier: "A", status: "Fila", score: 83, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 46, title: "Hitman: Absolution", genre: "Furtivo/Ação", hours: 10, tier: "B", status: "Fila", score: 79, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 47, title: "Journey to the Savage Planet", genre: "Aventura/FPS", hours: 7, tier: "B", status: "Fila", score: 74, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 48, title: "Mafia II: Definitive Edition", genre: "Ação/Narrativa", hours: 12, tier: "A", status: "Fila", score: 74, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 49, title: "Mafia III: Definitive Edition", genre: "Ação/Mundo Aberto", hours: 25, tier: "B", status: "Fila", score: 62, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 50, title: "Middle-earth: Shadow of Mordor", genre: "Ação/Mundo Aberto", hours: 16, tier: "S", status: "Fila", score: 84, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 51, title: "Middle-earth: Shadow of War", genre: "Ação/Mundo Aberto", hours: 21, tier: "A", status: "Fila", score: 80, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 52, title: "Tom Clancy's Ghost Recon Wildlands", genre: "Tático/Mundo Aberto", hours: 27, tier: "A", status: "Fila", score: 70, cover: "", platform: "Ubisoft", pinned: false, hoursLocked: false },
+    { id: 53, title: "Alan Wake", genre: "Terror/Narrativa", hours: 11, tier: "S", status: "Fila", score: 83, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 54, title: "Assassin's Creed Valhalla", genre: "RPG/Mundo Aberto", hours: 60, tier: "A", status: "Fila", score: 80, cover: "", platform: "Ubisoft", pinned: false, hoursLocked: false },
+    { id: 55, title: "Graveyard Keeper", genre: "Simulação/Indie", hours: 35, tier: "A", status: "Fila", score: 69, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 56, title: "Terraria", genre: "Sandbox/Indie", hours: 40, tier: "S+", status: "Fila", score: 83, cover: "", platform: "Steam", pinned: false, hoursLocked: false },
+    { id: 57, title: "Vampire Survivors", genre: "Roguelike/Indie", hours: 10, tier: "S", status: "Fila", score: 86, cover: "", platform: "Outro", pinned: false, hoursLocked: false },
+    { id: 58, title: "Watch Dogs 2", genre: "Ação/Mundo Aberto", hours: 19, tier: "A", status: "Fila", score: 82, cover: "", platform: "Ubisoft", pinned: false, hoursLocked: false }
   ];
 
   let games = [];
   let currentTab = "queue";
+  let settings = { noFranchiseFollow: false };
+  let failedIds = [];
 
   function showError(msg) {
     const el = document.getElementById("errorBanner");
@@ -591,15 +698,26 @@
   }
 
   function escapeHtml(s = "") {
-    return String(s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function normalizeText(s = "") {
     return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  }
+
+  function getFranchiseKey(title = "") {
+    const t = normalizeText(title);
+    if (t.includes("bioshock")) return "bioshock";
+    if (t.includes("dark souls")) return "dark_souls";
+    if (t.includes("metro")) return "metro";
+    if (t.includes("subnautica")) return "subnautica";
+    if (t.includes("mafia")) return "mafia";
+    if (t.includes("tomb raider")) return "tomb_raider";
+    if (t.includes("ghostrunner")) return "ghostrunner";
+    if (t.includes("shadow of mordor") || t.includes("shadow of war")) return "middle_earth";
+    if (t.includes("fallout")) return "fallout";
+    if (t.includes("dead space")) return "dead_space";
+    return t.split(":")[0].replace(/\b(ii|iii|iv|1|2|3|redux|definitive edition)\b/g, "").trim();
   }
 
   function tierClass(tier = "A") {
@@ -611,8 +729,7 @@
   }
 
   function tierRank(tier = "A") {
-    const map = { "S+": 5, "S": 4, "A": 3, "B": 2, "C": 1 };
-    return map[tier] || 3;
+    return { "S+": 5, "S": 4, "A": 3, "B": 2, "C": 1 }[tier] || 3;
   }
 
   function getPace(hours) {
@@ -622,13 +739,51 @@
     return "Longo";
   }
 
-  function safeParse(raw) {
+  function safeParse(raw, expectArray = true) {
     try {
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : null;
-    } catch (e) {
+      if (expectArray) return Array.isArray(parsed) ? parsed : null;
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
       return null;
     }
+  }
+
+  function loadSettings() {
+    try {
+      const s = safeParse(localStorage.getItem(SETTINGS_KEY), false);
+      if (s) settings = { noFranchiseFollow: !!s.noFranchiseFollow };
+      const f = safeParse(localStorage.getItem(FAILED_KEY), true);
+      if (f) failedIds = f;
+    } catch {}
+    document.getElementById("toggleNoFranchise").checked = settings.noFranchiseFollow;
+    updateRetryButton();
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+  }
+
+  function saveFailed() {
+    try { localStorage.setItem(FAILED_KEY, JSON.stringify(failedIds)); } catch {}
+    updateRetryButton();
+  }
+
+  function updateRetryButton() {
+    const btn = document.getElementById("btnRetryFailed");
+    if (!btn) return;
+    if (failedIds.length > 0) {
+      btn.style.display = "inline-flex";
+      btn.textContent = `↻ Tentar só os pendentes (${failedIds.length})`;
+    } else {
+      btn.style.display = "none";
+    }
+  }
+
+  function toggleFranchiseRule() {
+    settings.noFranchiseFollow = document.getElementById("toggleNoFranchise").checked;
+    saveSettings();
+    sortQueue(false);
   }
 
   function loadGames() {
@@ -637,13 +792,10 @@
       for (const key of [STORAGE_KEY, ...LEGACY_KEYS]) {
         const raw = localStorage.getItem(key);
         if (!raw) continue;
-        const parsed = safeParse(raw);
-        if (parsed && parsed.length > 0) {
-          saved = parsed;
-          break;
-        }
+        const parsed = safeParse(raw, true);
+        if (parsed && parsed.length > 0) { saved = parsed; break; }
       }
-    } catch (e) {}
+    } catch {}
 
     if (!Array.isArray(saved) || saved.length === 0) {
       return DEFAULT_GAMES.map(g => ({ ...g }));
@@ -659,7 +811,10 @@
       tier: ["S+", "S", "A", "B", "C"].includes(g.tier) ? g.tier : "A",
       status: ["Fila", "Jogando", "Pausado", "Zerado"].includes(g.status) ? g.status : "Fila",
       score: g.score ? Number(g.score) : null,
-      cover: typeof g.cover === "string" ? g.cover : ""
+      cover: typeof g.cover === "string" ? g.cover : "",
+      platform: g.platform || "Outro",
+      pinned: !!g.pinned,
+      hoursLocked: !!g.hoursLocked
     }));
 
     let nextId = Math.max(100, ...merged.map(g => Number(g.id) || 0)) + 1;
@@ -672,11 +827,11 @@
   }
 
   function saveGames() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(games)); } catch {}
   }
 
   function getApiKey() {
-    try { return (localStorage.getItem(API_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
+    try { return (localStorage.getItem(API_KEY_STORAGE) || "").trim(); } catch { return ""; }
   }
 
   function updateApiDot() {
@@ -684,21 +839,62 @@
     if (dot) dot.className = "dot " + (getApiKey() ? "dot-ok" : "dot-off");
   }
 
-  // Fila da primeira versão: Jogando no topo, depois Tier (S+ -> C), menor duração e nota
-  function sortFirstVersionQueue(showAlert = false) {
-    const statusWeight = { "Jogando": 0, "Fila": 1, "Pausado": 2, "Zerado": 3 };
-    games.sort((a, b) => {
-      const sw = (statusWeight[a.status] ?? 1) - (statusWeight[b.status] ?? 1);
-      if (sw !== 0) return sw;
-      const tr = tierRank(b.tier) - tierRank(a.tier);
-      if (tr !== 0) return tr;
-      const hr = (Number(a.hours) || 12) - (Number(b.hours) || 12);
-      if (hr !== 0) return hr;
-      return (Number(b.score) || 0) - (Number(a.score) || 0);
-    });
+  function baseSort(a, b) {
+    const tr = tierRank(b.tier) - tierRank(a.tier);
+    if (tr !== 0) return tr;
+    const hr = (Number(a.hours) || 12) - (Number(b.hours) || 12);
+    if (hr !== 0) return hr;
+    return (Number(b.score) || 0) - (Number(a.score) || 0);
+  }
+
+  function sortQueue(showAlert = false) {
+    const playing = games.filter(g => g.status === "Jogando").sort(baseSort);
+    const pinnedQueue = games.filter(g => g.status === "Fila" && g.pinned).sort(baseSort);
+    const normalQueue = games.filter(g => g.status === "Fila" && !g.pinned).sort(baseSort);
+    const paused = games.filter(g => g.status === "Pausado").sort(baseSort);
+    const done = games.filter(g => g.status === "Zerado").sort(baseSort);
+
+    let orderedQueue = normalQueue;
+    if (settings.noFranchiseFollow && normalQueue.length > 1) {
+      const pool = [...normalQueue];
+      const out = [];
+      const seed = pinnedQueue.length > 0 ? pinnedQueue[pinnedQueue.length - 1] : playing[playing.length - 1];
+      let lastFranchise = seed ? getFranchiseKey(seed.title) : null;
+
+      while (pool.length > 0) {
+        let pickIdx = pool.findIndex(g => getFranchiseKey(g.title) !== lastFranchise);
+        if (pickIdx === -1) pickIdx = 0;
+        const picked = pool.splice(pickIdx, 1)[0];
+        out.push(picked);
+        lastFranchise = getFranchiseKey(picked.title);
+      }
+      orderedQueue = out;
+    }
+
+    games = [...playing, ...pinnedQueue, ...orderedQueue, ...paused, ...done];
     saveGames();
     render();
-    if (showAlert) alert("Fila ordenada pelo critério da primeira versão!");
+    if (showAlert) alert("Fila ordenada com sucesso!");
+  }
+
+  function togglePin(id) {
+    const g = games.find(x => x.id === id);
+    if (!g) return;
+    g.pinned = !g.pinned;
+    if (g.pinned && g.status !== "Jogando") g.status = "Fila";
+    sortQueue(false);
+  }
+
+  function quickEditHours(id) {
+    const g = games.find(x => x.id === id);
+    if (!g) return;
+    const val = prompt(`Nova duração (horas) para "${g.title}":`, String(g.hours));
+    if (val === null) return;
+    const num = Number(val);
+    if (!num || num <= 0) return alert("Informe um número válido de horas.");
+    g.hours = Math.round(num);
+    g.hoursLocked = true;
+    sortQueue(false);
   }
 
   function switchTab(tab) {
@@ -718,12 +914,12 @@
   function saveApiKey() {
     const k = document.getElementById("apiKeyInput").value.trim();
     if (!k) return alert("Cole uma chave válida.");
-    try { localStorage.setItem(API_KEY_STORAGE, k); } catch (e) {}
+    try { localStorage.setItem(API_KEY_STORAGE, k); } catch {}
     updateApiDot();
     closeApiModal();
   }
   function clearApiKey() {
-    try { localStorage.removeItem(API_KEY_STORAGE); } catch (e) {}
+    try { localStorage.removeItem(API_KEY_STORAGE); } catch {}
     document.getElementById("apiKeyInput").value = "";
     updateApiDot();
     closeApiModal();
@@ -733,14 +929,89 @@
     const g = games.find(x => x.id === id);
     if (!g) return;
     g.status = status;
-    sortFirstVersionQueue(false);
+    if (status === "Zerado" || status === "Pausado") g.pinned = false;
+    sortQueue(false);
   }
 
   function deleteGame(id) {
     if (!confirm("Excluir este jogo?")) return;
     games = games.filter(x => x.id !== id);
+    failedIds = failedIds.filter(fid => fid !== id);
+    saveFailed();
     saveGames();
     render();
+  }
+
+  // Modal de troca rápida de capa
+  function openCoverModal(id) {
+    const g = games.find(x => x.id === id);
+    if (!g) return;
+    document.getElementById("coverTargetId").value = g.id;
+    document.getElementById("coverModalTitle").textContent = `Capa: ${g.title}`;
+    document.getElementById("coverQuery").value = g.title;
+    document.getElementById("coverManualUrl").value = g.cover || "";
+    document.getElementById("coverResults").style.display = "none";
+    document.getElementById("coverModal").classList.add("open");
+    if (getApiKey()) searchCoverOnly();
+  }
+  function closeCoverModal() { document.getElementById("coverModal").classList.remove("open"); }
+
+  async function searchCoverOnly() {
+    const key = getApiKey();
+    if (!key) return openApiModal();
+    const q = document.getElementById("coverQuery").value.trim();
+    const targetId = Number(document.getElementById("coverTargetId").value);
+    if (!q) return;
+    const box = document.getElementById("coverResults");
+    box.style.display = "block";
+    box.innerHTML = "<div style='padding:10px; font-size:0.8rem; color:#94a3b8;'>Buscando opções...</div>";
+    try {
+      const res = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(key)}&search=${encodeURIComponent(q)}&page_size=6`);
+      const data = await res.json();
+      box.innerHTML = "";
+      (data.results || []).forEach(it => {
+        const year = it.released ? it.released.slice(0, 4) : "—";
+        const img = it.background_image || "";
+        const div = document.createElement("div");
+        div.className = "s-item";
+        div.innerHTML = `
+          <img src="${escapeHtml(img)}" onerror="this.style.visibility='hidden'" />
+          <div>
+            <div class="t">${escapeHtml(it.name)}</div>
+            <div class="m">Ano: ${year} • ★ ${it.metacritic || "N/A"}</div>
+          </div>
+        `;
+        div.onclick = () => {
+          const g = games.find(x => x.id === targetId);
+          if (g && img) {
+            g.cover = img;
+            if (!g.score && it.metacritic) g.score = it.metacritic;
+            failedIds = failedIds.filter(fid => fid !== g.id);
+            saveFailed();
+            saveGames();
+            render();
+          }
+          closeCoverModal();
+        };
+        box.appendChild(div);
+      });
+    } catch {
+      box.innerHTML = "<div style='padding:10px; font-size:0.8rem; color:#fca5a5;'>Erro na RAWG API.</div>";
+    }
+  }
+
+  function saveManualCover() {
+    const targetId = Number(document.getElementById("coverTargetId").value);
+    const url = document.getElementById("coverManualUrl").value.trim();
+    const g = games.find(x => x.id === targetId);
+    if (g) {
+      g.cover = url;
+      if (url) failedIds = failedIds.filter(fid => fid !== g.id);
+      saveFailed();
+      saveGames();
+      render();
+    }
+    closeCoverModal();
   }
 
   function openGameModal(id = null) {
@@ -754,8 +1025,10 @@
       document.getElementById("gTitle").value = g.title;
       document.getElementById("gGenre").value = g.genre;
       document.getElementById("gHours").value = g.hours;
+      document.getElementById("gHoursLocked").checked = !!g.hoursLocked;
       document.getElementById("gTier").value = g.tier;
       document.getElementById("gStatus").value = g.status;
+      document.getElementById("gPlatform").value = g.platform || "Outro";
       document.getElementById("gScore").value = g.score || "";
       document.getElementById("gCover").value = g.cover || "";
     } else {
@@ -764,8 +1037,10 @@
       document.getElementById("gTitle").value = "";
       document.getElementById("gGenre").value = "";
       document.getElementById("gHours").value = 12;
+      document.getElementById("gHoursLocked").checked = false;
       document.getElementById("gTier").value = "A";
       document.getElementById("gStatus").value = "Fila";
+      document.getElementById("gPlatform").value = "Steam";
       document.getElementById("gScore").value = "";
       document.getElementById("gCover").value = "";
     }
@@ -777,15 +1052,19 @@
     const idVal = document.getElementById("editId").value;
     const title = document.getElementById("gTitle").value.trim();
     if (!title) return alert("Informe o nome do jogo.");
+    const existing = idVal ? games.find(x => x.id === Number(idVal)) : null;
     const obj = {
       id: idVal ? Number(idVal) : Date.now(),
       title,
       genre: document.getElementById("gGenre").value.trim() || "Ação",
       hours: Number(document.getElementById("gHours").value) || 12,
+      hoursLocked: document.getElementById("gHoursLocked").checked,
       tier: document.getElementById("gTier").value,
       status: document.getElementById("gStatus").value,
+      platform: document.getElementById("gPlatform").value,
       score: document.getElementById("gScore").value ? Number(document.getElementById("gScore").value) : null,
-      cover: document.getElementById("gCover").value.trim()
+      cover: document.getElementById("gCover").value.trim(),
+      pinned: existing ? !!existing.pinned : false
     };
     if (idVal) {
       const idx = games.findIndex(x => x.id === Number(idVal));
@@ -794,7 +1073,7 @@
       games.push(obj);
     }
     closeGameModal();
-    sortFirstVersionQueue(false);
+    sortQueue(false);
   }
 
   async function searchRAWG() {
@@ -806,19 +1085,20 @@
     box.style.display = "block";
     box.innerHTML = "<div style='padding:10px; font-size:0.8rem; color:#94a3b8;'>Buscando...</div>";
     try {
-      const res = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(key)}&search=${encodeURIComponent(q)}&page_size=5`);
+      const res = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(key)}&search=${encodeURIComponent(q)}&page_size=6`);
       const data = await res.json();
       box.innerHTML = "";
       (data.results || []).forEach(it => {
         const div = document.createElement("div");
         div.className = "s-item";
         const genre = (it.genres && it.genres[0]) ? it.genres[0].name : "Ação";
+        const year = it.released ? it.released.slice(0, 4) : "—";
         const img = it.background_image || "";
         div.innerHTML = `
           <img src="${escapeHtml(img)}" onerror="this.style.visibility='hidden'" />
           <div>
             <div class="t">${escapeHtml(it.name)}</div>
-            <div class="m">${escapeHtml(genre)} • ★ ${it.metacritic || "N/A"}</div>
+            <div class="m">${year} • ${escapeHtml(genre)} • ★ ${it.metacritic || "N/A"}</div>
           </div>
         `;
         div.onclick = () => {
@@ -837,12 +1117,19 @@
 
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-  async function fetchMissingCovers() {
+  async function fetchMissingCovers(onlyFailed = false) {
     const key = getApiKey();
     if (!key) { alert("Configure sua chave da RAWG primeiro."); return openApiModal(); }
-    const targets = games.filter(g => !g.cover || g.cover.trim() === "");
-    if (targets.length === 0) return alert("Todos os jogos já têm capa!");
-    if (!confirm(`Buscar capas de ${targets.length} jogo(s) na RAWG? Seus status e horas serão mantidos.`)) return;
+
+    const targets = onlyFailed
+      ? games.filter(g => failedIds.includes(g.id) && (!g.cover || g.cover.trim() === ""))
+      : games.filter(g => !g.cover || g.cover.trim() === "");
+
+    if (targets.length === 0) {
+      if (onlyFailed) { failedIds = []; saveFailed(); }
+      return alert("Nenhum jogo pendente sem capa!");
+    }
+    if (!confirm(`Buscar capas de ${targets.length} jogo(s) na RAWG? Horas confirmadas e status serão preservados.`)) return;
 
     const btn = document.getElementById("btnCovers");
     const banner = document.getElementById("progressBanner");
@@ -852,7 +1139,9 @@
     banner.style.display = "block";
 
     let ok = 0;
-    const miss = [];
+    const newFailed = [];
+    const missNames = [];
+
     for (let i = 0; i < targets.length; i++) {
       const g = targets[i];
       pBar.style.width = `${Math.round((i / targets.length) * 100)}%`;
@@ -864,23 +1153,31 @@
         if (hit && hit.background_image) {
           g.cover = hit.background_image;
           if (!g.score && hit.metacritic) g.score = hit.metacritic;
+          if (!g.hoursLocked && (!g.hours || g.hours <= 0) && hit.playtime) g.hours = hit.playtime;
           ok++;
         } else {
-          miss.push(g.title);
+          newFailed.push(g.id);
+          missNames.push(g.title);
         }
       } catch {
-        miss.push(g.title);
+        newFailed.push(g.id);
+        missNames.push(g.title);
       }
       saveGames();
       render();
       await sleep(320);
     }
 
+    failedIds = newFailed;
+    saveFailed();
+
     pBar.style.width = "100%";
     pText.textContent = `Concluído: ${ok} capa(s) preenchida(s).`;
     btn.disabled = false;
     setTimeout(() => { banner.style.display = "none"; }, 3000);
-    if (miss.length) alert(`Capas atualizadas: ${ok}.\nNão encontrados:\n- ${miss.join("\n- ")}`);
+    if (missNames.length) {
+      alert(`Capas atualizadas: ${ok}.\nPendentes (${missNames.length}):\n- ${missNames.join("\n- ")}`);
+    }
   }
 
   function renderStats() {
@@ -888,8 +1185,15 @@
     const zerados = games.filter(g => g.status === "Zerado").length;
     const jogando = games.filter(g => g.status === "Jogando").length;
     const fila = games.filter(g => g.status === "Fila").length;
-    const semCapa = games.filter(g => !g.cover || g.cover.trim() === "").length;
-    const horasRestantes = games.filter(g => g.status !== "Zerado").reduce((s, g) => s + (Number(g.hours) || 0), 0);
+    const comCapa = games.filter(g => g.cover && g.cover.trim() !== "").length;
+    const coverPct = total ? Math.round((comCapa / total) * 100) : 0;
+
+    const pendingGames = games.filter(g => g.status !== "Zerado");
+    const horasRestantes = pendingGames.reduce((s, g) => s + (Number(g.hours) || 0), 0);
+    const horasTop = pendingGames.filter(g => g.tier === "S+" || g.tier === "S").reduce((s, g) => s + (Number(g.hours) || 0), 0);
+
+    const scored = games.filter(g => Number(g.score) > 0);
+    const avgScore = scored.length ? Math.round(scored.reduce((s, g) => s + Number(g.score), 0) / scored.length) : 0;
 
     document.getElementById("statsCards").innerHTML = `
       <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-lbl">Total de Jogos</div></div>
@@ -897,7 +1201,9 @@
       <div class="stat-card"><div class="stat-num" style="color:#fbbf24;">${jogando}</div><div class="stat-lbl">Jogando</div></div>
       <div class="stat-card"><div class="stat-num">${fila}</div><div class="stat-lbl">Na Fila</div></div>
       <div class="stat-card"><div class="stat-num" style="color:#c084fc;">${horasRestantes}h</div><div class="stat-lbl">Horas Restantes</div></div>
-      <div class="stat-card"><div class="stat-num" style="color:#f87171;">${semCapa}</div><div class="stat-lbl">Sem Capa</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#fb923c;">${horasTop}h</div><div class="stat-lbl">Restantes S+ e S</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#fde047;">★ ${avgScore}</div><div class="stat-lbl">Média Metacritic</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#67e8f9;">${coverPct}%</div><div class="stat-lbl">Capas (${comCapa}/${total})</div></div>
     `;
 
     const tiers = ["S+", "S", "A", "B", "C"];
@@ -912,15 +1218,28 @@
       `;
     }).join("");
 
+    const paces = ["Curto", "Médio", "Longo"];
+    const paceBars = paces.map(p => {
+      const count = pendingGames.filter(g => getPace(g.hours) === p).length;
+      const pct = pendingGames.length ? Math.round((count / pendingGames.length) * 100) : 0;
+      return `
+        <div class="bar-row">
+          <div class="bar-head"><span>${p}</span><span>${count} (${pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill green" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join("");
+
     document.getElementById("statsBreakdown").innerHTML = `
-      <div class="stat-box">
-        <h3>Distribuição por Tier</h3>
-        ${tierBars}
-      </div>
+      <div class="stat-box"><h3>Distribuição por Tier</h3>${tierBars}</div>
+      <div class="stat-box"><h3>Ritmo dos jogos pendentes</h3>${paceBars}</div>
     `;
   }
 
   function render() {
+    const withCover = games.filter(g => g.cover && g.cover.trim() !== "").length;
+    document.getElementById("coverStatusMini").textContent = `Capas: ${withCover}/${games.length}`;
+
     if (currentTab === "stats") {
       renderStats();
       return;
@@ -928,6 +1247,8 @@
 
     const q = normalizeText(document.getElementById("searchInput").value || "");
     const sf = document.getElementById("statusFilter").value;
+    const pf = document.getElementById("paceFilter").value;
+    const plf = document.getElementById("platformFilter").value;
 
     const activeCount = games.filter(g => g.status === "Fila" || g.status === "Jogando").length;
     document.getElementById("queueCountPill").textContent = `${activeCount} jogos na fila`;
@@ -935,6 +1256,8 @@
     const list = games.filter(g => {
       if (sf === "ACTIVE" && !(g.status === "Fila" || g.status === "Jogando")) return false;
       if (sf !== "ACTIVE" && sf !== "ALL" && g.status !== sf) return false;
+      if (pf !== "ALL" && getPace(g.hours) !== pf) return false;
+      if (plf !== "ALL" && (g.platform || "Outro") !== plf) return false;
       if (q && !normalizeText(g.title).includes(q)) return false;
       return true;
     });
@@ -944,14 +1267,17 @@
       const pace = getPace(g.hours);
       const isPlaying = g.status === "Jogando";
       return `
-        <article class="card ${isPlaying ? "is-playing" : ""}">
+        <article class="card ${isPlaying ? "is-playing" : ""} ${g.pinned ? "is-pinned" : ""}">
           <div class="card-top">
             <div class="badges-left">
               <span class="rank-badge">#${i + 1}</span>
               <span class="tier-badge ${tierClass(g.tier)}">${escapeHtml(g.tier)}</span>
+              ${g.pinned ? `<span class="pin-badge">📌 FIXADO</span>` : ""}
               ${g.status !== "Fila" ? `<span class="status-badge st-${escapeHtml(g.status)}">${escapeHtml(g.status)}</span>` : ""}
             </div>
-            <span class="pace-pill pace-${pace}">${pace} • ${g.hours}h</span>
+            <span class="pace-pill pace-${pace}" title="Toque para editar horas" onclick="quickEditHours(${g.id})">
+              ${pace} • ${g.hours}h${g.hoursLocked ? " 🔒" : ""}
+            </span>
           </div>
 
           <div class="card-main">
@@ -959,6 +1285,7 @@
             <div class="card-info">
               <div class="card-title">${escapeHtml(g.title)}</div>
               <div class="card-sub">${escapeHtml(g.genre)}${g.score ? ` • <span class="star">★ ${g.score}</span>` : ""}</div>
+              <span class="plat-tag">${escapeHtml(g.platform || "Outro")}</span>
             </div>
           </div>
 
@@ -969,9 +1296,11 @@
                 : `<button class="btn-act btn-play" onclick="setStatus(${g.id}, 'Jogando')">Jogando</button>`}
               ${g.status !== "Zerado"
                 ? `<button class="btn-act btn-done" onclick="setStatus(${g.id}, 'Zerado')">✓ Zerado</button>`
-                : `<button class="btn-act btn-pause" onclick="setStatus(${g.id}, 'Fila')">Voltar à Fila</button>`}
+                : `<button class="btn-act btn-pause" onclick="setStatus(${g.id}, 'Fila')">Voltar</button>`}
             </div>
             <div class="act-right">
+              <button class="btn-small-icon ${g.pinned ? "pinned" : ""}" title="Fixar no topo" onclick="togglePin(${g.id})">📌</button>
+              <button class="btn-small-icon" title="Trocar capa" onclick="openCoverModal(${g.id})">🖼️</button>
               <button class="btn-small-icon" title="Editar" onclick="openGameModal(${g.id})">✎</button>
               <button class="btn-small-icon del" title="Excluir" onclick="deleteGame(${g.id})">🗑</button>
             </div>
@@ -982,11 +1311,12 @@
   }
 
   function exportJSON() {
+    const today = new Date().toISOString().slice(0, 10);
     const blob = new Blob([JSON.stringify(games, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "biblioteca_jogos_backup.json";
+    a.download = `biblioteca_jogos_${today}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -996,14 +1326,56 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      const parsed = safeParse(ev.target.result);
+      const parsed = safeParse(ev.target.result, true);
       if (!parsed) return alert("JSON inválido.");
-      games = parsed.filter(g => g && g.title);
+      const clean = parsed.filter(g => g && g.title).map(g => ({
+        id: Number(g.id) || Date.now() + Math.random(),
+        title: String(g.title).trim(),
+        genre: g.genre || "Ação",
+        hours: Number(g.hours) || 12,
+        hoursLocked: !!g.hoursLocked,
+        tier: ["S+", "S", "A", "B", "C"].includes(g.tier) ? g.tier : "A",
+        status: ["Fila", "Jogando", "Pausado", "Zerado"].includes(g.status) ? g.status : "Fila",
+        platform: g.platform || "Outro",
+        score: g.score ? Number(g.score) : null,
+        cover: typeof g.cover === "string" ? g.cover : "",
+        pinned: !!g.pinned
+      }));
+
+      const replaceAll = confirm(
+        `O backup tem ${clean.length} jogo(s).\n\n` +
+        `OK = MESCLAR (mantém seus jogos atuais e adiciona/atualiza os do backup).\n` +
+        `Cancelar = SUBSTITUIR tudo.`
+      );
+
+      if (replaceAll) {
+        const byName = new Map(games.map(g => [normalizeText(g.title), g]));
+        clean.forEach(item => {
+          const k = normalizeText(item.title);
+          if (byName.has(k)) {
+            const cur = byName.get(k);
+            byName.set(k, {
+              ...cur,
+              ...item,
+              cover: item.cover || cur.cover,
+              hours: cur.hoursLocked ? cur.hours : item.hours,
+              hoursLocked: cur.hoursLocked || item.hoursLocked
+            });
+          } else {
+            byName.set(k, item);
+          }
+        });
+        games = Array.from(byName.values());
+      } else {
+        games = clean;
+      }
+
       saveGames();
-      sortFirstVersionQueue(false);
-      alert("Backup importado!");
+      sortQueue(false);
+      alert("Backup importado com sucesso!");
     };
     reader.readAsText(file);
+    e.target.value = "";
   }
 
   window.addEventListener("error", ev => {
@@ -1011,10 +1383,11 @@
   });
 
   try {
+    loadSettings();
     games = loadGames();
     updateApiDot();
-    sortFirstVersionQueue(false);
-  } catch (err) {
+    sortQueue(false);
+  } catch {
     games = DEFAULT_GAMES.map(g => ({ ...g }));
     updateApiDot();
     render();
