@@ -145,8 +145,8 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-bottom: 12px;
     }
     .tab-btn {
@@ -154,10 +154,13 @@
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 10px;
-      padding: 9px 8px;
-      font-size: 0.8rem;
+      padding: 9px 4px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .tab-btn.active {
       background: rgba(124, 58, 237, 0.22);
@@ -273,6 +276,7 @@
     .st-Zerado  { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .st-Pausado { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
     .pin-badge  { font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .match-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.16); color: #34d399; }
 
     .pace-pill {
       font-size: 0.73rem;
@@ -300,6 +304,7 @@
     .card-title { font-size: 1.05rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
     .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
     .card-sub .star { color: #fbbf24; font-weight: 700; }
+    .card-reason { font-size: 0.76rem; color: #cbd5e1; margin-top: 4px; }
     .plat-tag {
       display: inline-block;
       margin-top: 4px;
@@ -414,7 +419,7 @@
     </div>
     <div class="header-text">
       <h1>Minha Biblioteca de Jogos &amp; Fila de Zeramento</h1>
-      <p>RAWG API Integrada • Fila, Biblioteca A–Z e Estatísticas</p>
+      <p>RAWG API • Fila, Biblioteca A–Z, Sugestões e Estatísticas</p>
     </div>
   </header>
 
@@ -445,8 +450,9 @@
 
   <div class="tabs">
     <button class="tab-btn active" id="tabQueue" onclick="switchTab('queue')">Fila</button>
-    <button class="tab-btn" id="tabLibrary" onclick="switchTab('library')">Biblioteca A–Z</button>
-    <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">Estatísticas</button>
+    <button class="tab-btn" id="tabLibrary" onclick="switchTab('library')">Biblioteca</button>
+    <button class="tab-btn" id="tabSuggestions" onclick="switchTab('suggestions')">Sugestões</button>
+    <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">Estatíst.</button>
   </div>
 
   <div id="errorBanner" class="error-banner"></div>
@@ -507,6 +513,34 @@
     </div>
 
     <main id="libraryList" class="list"></main>
+  </section>
+
+  <!-- ABA SUGESTÕES -->
+  <section id="viewSuggestions" style="display:none;">
+    <div class="count-pill" id="sugCountPill">Sugestões para o seu perfil</div>
+
+    <div class="filters">
+      <select id="sugPaceFilter" onchange="render()">
+        <option value="ALL">Todos ritmos</option>
+        <option value="Curto">Curto (&lt;15h)</option>
+        <option value="Médio">Médio (15–35h)</option>
+        <option value="Longo">Longo (&gt;35h)</option>
+      </select>
+      <select id="sugGenreFilter" onchange="render()">
+        <option value="ALL">Todos gêneros</option>
+        <option value="RPG">RPG</option>
+        <option value="Soulslike">Soulslike</option>
+        <option value="FPS">FPS / Tiro</option>
+        <option value="Terror">Terror / Sobreviv.</option>
+        <option value="Ação">Ação / Aventura</option>
+        <option value="Indie">Indie / Roguelike</option>
+      </select>
+      <button class="btn-secondary-wide covers full" id="btnRawgDiscover" onclick="discoverFromRAWG()">
+        🔍 Buscar mais sugestões na RAWG API
+      </button>
+    </div>
+
+    <main id="suggestionsList" class="list"></main>
   </section>
 
   <!-- ABA ESTATÍSTICAS -->
@@ -645,8 +679,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "biblioteca_jogos_v9";
-  const LEGACY_KEYS = ["biblioteca_jogos_v8", "biblioteca_jogos_v7", "biblioteca_jogos_v6", "biblioteca_jogos_v5", "biblioteca_jogos_v4", "biblioteca_jogos_v3", "biblioteca_jogos_v2"];
+  const STORAGE_KEY = "biblioteca_jogos_v10";
+  const LEGACY_KEYS = ["biblioteca_jogos_v9", "biblioteca_jogos_v8", "biblioteca_jogos_v7", "biblioteca_jogos_v6", "biblioteca_jogos_v5", "biblioteca_jogos_v4", "biblioteca_jogos_v3", "biblioteca_jogos_v2"];
   const SETTINGS_KEY = "biblioteca_jogos_settings_v1";
   const FAILED_KEY = "biblioteca_jogos_failed_covers";
   const API_KEY_STORAGE = "rawg_api_key";
@@ -712,7 +746,32 @@
     { id: 58, title: "Watch Dogs 2", genre: "Ação/Mundo Aberto", hours: 19, tier: "A", status: "Fila", score: 82, cover: "", platform: "Ubisoft", pinned: false, hoursLocked: false }
   ];
 
+  // Catálogo curado offline para a aba Sugestões
+  const CURATED_SUGGESTIONS = [
+    { title: "Elden Ring", genre: "Soulslike/RPG", hours: 58, tier: "S+", score: 96, reason: "Para quem ama Dark Souls III e mundo aberto." },
+    { title: "Baldur's Gate 3", genre: "RPG/Narrativa", hours: 65, tier: "S+", score: 96, reason: "Narrativa profunda no nível de The Witcher 3 e Disco Elysium." },
+    { title: "Cyberpunk 2077", genre: "RPG/FPS", hours: 28, tier: "S+", score: 86, reason: "Combina RPG, história forte e tiroteio." },
+    { title: "Sekiro: Shadows Die Twice", genre: "Soulslike/Ação", hours: 30, tier: "S+", score: 90, reason: "Combate cirúrgico na pegada de Sifu e Dark Souls." },
+    { title: "Dishonored", genre: "Immersive Sim/Furtivo", hours: 12, tier: "S", score: 91, reason: "Dos mesmos criadores de Prey, excelente para zerar rápido." },
+    { title: "Resident Evil 4", genre: "Terror/Ação", hours: 16, tier: "S+", score: 93, reason: "Ritmo impecável de terror e ação." },
+    { title: "Resident Evil 7 Biohazard", genre: "Terror/Sobrevivência", hours: 10, tier: "S", score: 86, reason: "Curto, tenso e atmosférico como Metro e Alan Wake." },
+    { title: "Outer Wilds", genre: "Indie/Sci-Fi", hours: 17, tier: "S+", score: 85, reason: "Exploração brilhante na vibe de Subnautica." },
+    { title: "Hades", genre: "Roguelike/Indie", hours: 22, tier: "S+", score: 93, reason: "Excelente loop viciante entre campanhas longas." },
+    { title: "Titanfall 2", genre: "FPS/Ação", hours: 6, tier: "S", score: 89, reason: "Campanha curta e memorável de FPS." },
+    { title: "Portal 2", genre: "Indie/Puzzle", hours: 8, tier: "S+", score: 95, reason: "Clássico curto com ótima escrita." },
+    { title: "Control", genre: "Ação/Sobrenatural", hours: 12, tier: "S", score: 85, reason: "Mesmo universo narrativo de Alan Wake." },
+    { title: "Divinity: Original Sin 2", genre: "RPG/Narrativa", hours: 55, tier: "S+", score: 93, reason: "RPG denso para quem curte decisões." },
+    { title: "Lies of P", genre: "Soulslike/Ação", hours: 30, tier: "S", score: 80, reason: "Um dos melhores soulslikes fora da FromSoftware." },
+    { title: "Dying Light 2 Stay Human", genre: "Sobrevivência/Ação", hours: 24, tier: "A", score: 77, reason: "Evolução natural se você gostou de Dying Light." },
+    { title: "Slay the Spire", genre: "Roguelike/Indie", hours: 15, tier: "S+", score: 89, reason: "Ótimo para sessões rápidas como Loop Hero." },
+    { title: "Inscryption", genre: "Indie/Terror", hours: 12, tier: "S", score: 85, reason: "Mistério e suspense muito criativos." },
+    { title: "God of War", genre: "Ação/Aventura", hours: 21, tier: "S+", score: 94, reason: "Combate pesado e narrativa excelente." },
+    { title: "Ghost of Tsushima", genre: "Ação/Mundo Aberto", hours: 25, tier: "S", score: 87, reason: "Mundo aberto enxuto e ótima atmosfera." },
+    { title: "Remnant II", genre: "Soulslike/FPS", hours: 18, tier: "S", score: 80, reason: "Evolução direta de Remnant: From the Ashes." }
+  ];
+
   let games = [];
+  let rawgSuggestions = [];
   let currentTab = "queue";
   let settings = { noFranchiseFollow: false };
   let failedIds = [];
@@ -928,9 +987,11 @@
     currentTab = tab;
     document.getElementById("tabQueue").classList.toggle("active", tab === "queue");
     document.getElementById("tabLibrary").classList.toggle("active", tab === "library");
+    document.getElementById("tabSuggestions").classList.toggle("active", tab === "suggestions");
     document.getElementById("tabStats").classList.toggle("active", tab === "stats");
     document.getElementById("viewQueue").style.display = tab === "queue" ? "block" : "none";
     document.getElementById("viewLibrary").style.display = tab === "library" ? "block" : "none";
+    document.getElementById("viewSuggestions").style.display = tab === "suggestions" ? "block" : "none";
     document.getElementById("viewStats").style.display = tab === "stats" ? "block" : "none";
     render();
   }
@@ -1228,6 +1289,141 @@
     }
   }
 
+  // Motor de Sugestões (Offline por afinidade + RAWG opcional)
+  function getGenreWeights() {
+    const weights = {};
+    games.forEach(g => {
+      const w = g.tier === "S+" ? 3 : g.tier === "S" ? 2 : 1;
+      String(g.genre || "").split("/").forEach(part => {
+        const k = normalizeText(part);
+        if (k) weights[k] = (weights[k] || 0) + w;
+      });
+    });
+    return weights;
+  }
+
+  function addSuggestionToQueue(encodedJson) {
+    const item = JSON.parse(decodeURIComponent(encodedJson));
+    const norm = normalizeText(item.title);
+    if (games.some(g => normalizeText(g.title) === norm)) {
+      return alert(`"${item.title}" já está na sua biblioteca.`);
+    }
+    games.push({
+      id: Date.now(),
+      title: item.title,
+      genre: item.genre || "Ação",
+      hours: Number(item.hours) || 15,
+      tier: item.tier || "A",
+      status: "Fila",
+      score: item.score || null,
+      cover: item.cover || "",
+      platform: "Steam",
+      pinned: false,
+      hoursLocked: false
+    });
+    sortQueue(false);
+    alert(`"${item.title}" adicionado à Fila!`);
+  }
+
+  async function discoverFromRAWG() {
+    const key = getApiKey();
+    if (!key) { alert("Configure sua RAWG API Key para buscar sugestões online."); return openApiModal(); }
+
+    const btn = document.getElementById("btnRawgDiscover");
+    btn.disabled = true;
+    btn.textContent = "⏳ Buscando sugestões na RAWG...";
+
+    try {
+      const res = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(key)}&ordering=-metacritic&metacritic=85,100&page_size=20&page=${Math.floor(Math.random() * 4) + 1}`);
+      const data = await res.json();
+      const existing = new Set(games.map(g => normalizeText(g.title)));
+      rawgSuggestions = (data.results || [])
+        .filter(it => it && it.name && !existing.has(normalizeText(it.name)))
+        .map(it => ({
+          title: it.name,
+          genre: (it.genres && it.genres[0]) ? it.genres[0].name : "Ação",
+          hours: (it.playtime && it.playtime > 0) ? it.playtime : 16,
+          tier: (it.metacritic || 0) >= 90 ? "S+" : "S",
+          score: it.metacritic || null,
+          cover: it.background_image || "",
+          reason: `Sugestão RAWG (${it.released ? it.released.slice(0, 4) : "—"})`
+        }));
+      render();
+    } catch {
+      alert("Não foi possível buscar sugestões na RAWG agora.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔍 Buscar mais sugestões na RAWG API";
+    }
+  }
+
+  function renderSuggestions() {
+    const existing = new Set(games.map(g => normalizeText(g.title)));
+    const weights = getGenreWeights();
+    const pf = document.getElementById("sugPaceFilter").value;
+    const gf = normalizeText(document.getElementById("sugGenreFilter").value);
+
+    const combined = [...rawgSuggestions, ...CURATED_SUGGESTIONS]
+      .filter((item, idx, arr) => {
+        const k = normalizeText(item.title);
+        if (existing.has(k)) return false;
+        return arr.findIndex(x => normalizeText(x.title) === k) === idx;
+      })
+      .map(item => {
+        let affinity = (item.score || 75) / 20;
+        String(item.genre || "").split("/").forEach(part => {
+          const k = normalizeText(part);
+          if (weights[k]) affinity += weights[k] * 0.35;
+        });
+        return { ...item, affinity: Math.min(99, Math.round(70 + affinity)) };
+      })
+      .filter(item => {
+        if (pf !== "ALL" && getPace(item.hours) !== pf) return false;
+        if (gf !== "all" && !normalizeText(item.genre).includes(gf)) return false;
+        return true;
+      })
+      .sort((a, b) => b.affinity - a.affinity);
+
+    document.getElementById("sugCountPill").textContent = `${combined.length} sugestões fora da sua biblioteca`;
+    const container = document.getElementById("suggestionsList");
+
+    if (combined.length === 0) {
+      container.innerHTML = `<div class="stat-box" style="text-align:center; color:#94a3b8;">Nenhuma sugestão para esses filtros. Tente mudar o ritmo/gênero ou buscar na RAWG.</div>`;
+      return;
+    }
+
+    container.innerHTML = combined.map(item => {
+      const pace = getPace(item.hours);
+      const payload = encodeURIComponent(JSON.stringify(item));
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="badges-left">
+              <span class="tier-badge ${tierClass(item.tier)}">${escapeHtml(item.tier)}</span>
+              <span class="match-badge">Match ${item.affinity}%</span>
+            </div>
+            <span class="pace-pill pace-${pace}">${pace} • ~${item.hours}h</span>
+          </div>
+
+          <div class="card-main">
+            ${item.cover ? `<img class="cover-thumb" src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+            <div class="card-info">
+              <div class="card-title">${escapeHtml(item.title)}</div>
+              <div class="card-sub">${escapeHtml(item.genre)}${item.score ? ` • <span class="star">★ ${item.score}</span>` : ""}</div>
+              <div class="card-reason">${escapeHtml(item.reason || "")}</div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <div class="act-left">
+              <button class="btn-act btn-done" onclick="addSuggestionToQueue('${payload}')">+ Na Fila</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
   function renderCard(g, index, showRank = true) {
     const pace = getPace(g.hours);
     const isPlaying = g.status === "Jogando";
@@ -1336,6 +1532,11 @@
 
     if (currentTab === "stats") {
       renderStats();
+      return;
+    }
+
+    if (currentTab === "suggestions") {
+      renderSuggestions();
       return;
     }
 
