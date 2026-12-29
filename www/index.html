@@ -143,15 +143,19 @@
     .toggle-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #e2e8f0; }
 
     /* Tabs */
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .tab-btn {
-      flex: 1;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.82rem;
+      padding: 9px 8px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -265,6 +269,7 @@
 
     .status-badge { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
     .st-Jogando { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .st-Fila    { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
     .st-Zerado  { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .st-Pausado { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
     .pin-badge  { font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
@@ -409,7 +414,7 @@
     </div>
     <div class="header-text">
       <h1>Minha Biblioteca de Jogos &amp; Fila de Zeramento</h1>
-      <p>RAWG API Integrada • Fila Inteligente • Offline via LocalStorage</p>
+      <p>RAWG API Integrada • Fila, Biblioteca A–Z e Estatísticas</p>
     </div>
   </header>
 
@@ -433,13 +438,14 @@
   <div class="toggle-row">
     <label>
       <input type="checkbox" id="toggleNoFranchise" onchange="toggleFranchiseRule()" style="width:auto;" />
-      Evitar mesma franquia seguida
+      Evitar mesma franquia seguida (Fila)
     </label>
     <span id="coverStatusMini"></span>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tabQueue" onclick="switchTab('queue')">Fila &amp; Biblioteca</button>
+    <button class="tab-btn active" id="tabQueue" onclick="switchTab('queue')">Fila</button>
+    <button class="tab-btn" id="tabLibrary" onclick="switchTab('library')">Biblioteca A–Z</button>
     <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">Estatísticas</button>
   </div>
 
@@ -450,39 +456,60 @@
     <div class="progress-bar-wrap"><div id="progressBar" class="progress-bar"></div></div>
   </div>
 
+  <!-- ABA FILA -->
   <section id="viewQueue">
     <div class="count-pill" id="queueCountPill">0 jogos na fila</div>
 
     <div class="filters">
-      <input id="searchInput" class="full" type="text" placeholder="Filtrar por nome..." oninput="render()" />
-      <select id="statusFilter" onchange="render()">
-        <option value="ACTIVE">Fila + Jogando</option>
-        <option value="ALL">Todos</option>
-        <option value="Jogando">Jogando</option>
-        <option value="Fila">Fila</option>
-        <option value="Pausado">Pausado</option>
-        <option value="Zerado">Zerado</option>
-      </select>
+      <input id="queueSearchInput" class="full" type="text" placeholder="Filtrar na fila..." oninput="render()" />
       <select id="paceFilter" onchange="render()">
         <option value="ALL">Todos ritmos</option>
         <option value="Curto">Curto (&lt;15h)</option>
         <option value="Médio">Médio (15–35h)</option>
         <option value="Longo">Longo (&gt;35h)</option>
       </select>
-      <select id="platformFilter" class="full" onchange="render()">
-        <option value="ALL">Todas lojas / plataformas</option>
+      <select id="queuePlatformFilter" onchange="render()">
+        <option value="ALL">Todas lojas</option>
         <option value="Steam">Steam</option>
         <option value="Epic">Epic Games</option>
         <option value="GOG">GOG</option>
         <option value="Game Pass">Xbox Game Pass</option>
         <option value="Ubisoft">Ubisoft Connect</option>
-        <option value="Outro">Outro / Não definido</option>
+        <option value="Outro">Outro</option>
       </select>
     </div>
 
-    <main id="gamesList" class="list"></main>
+    <main id="queueList" class="list"></main>
   </section>
 
+  <!-- ABA BIBLIOTECA A-Z -->
+  <section id="viewLibrary" style="display:none;">
+    <div class="count-pill" id="libraryCountPill">0 jogos na biblioteca</div>
+
+    <div class="filters">
+      <input id="libSearchInput" class="full" type="text" placeholder="Buscar na biblioteca (A–Z)..." oninput="render()" />
+      <select id="libStatusFilter" onchange="render()">
+        <option value="ALL">Todos status</option>
+        <option value="Jogando">Jogando</option>
+        <option value="Fila">Fila</option>
+        <option value="Pausado">Pausado</option>
+        <option value="Zerado">Zerado</option>
+      </select>
+      <select id="libPlatformFilter" onchange="render()">
+        <option value="ALL">Todas lojas</option>
+        <option value="Steam">Steam</option>
+        <option value="Epic">Epic Games</option>
+        <option value="GOG">GOG</option>
+        <option value="Game Pass">Xbox Game Pass</option>
+        <option value="Ubisoft">Ubisoft Connect</option>
+        <option value="Outro">Outro</option>
+      </select>
+    </div>
+
+    <main id="libraryList" class="list"></main>
+  </section>
+
+  <!-- ABA ESTATÍSTICAS -->
   <section id="viewStats" style="display:none;">
     <div id="statsCards" class="stats-grid"></div>
     <div id="statsBreakdown"></div>
@@ -618,8 +645,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "biblioteca_jogos_v7";
-  const LEGACY_KEYS = ["biblioteca_jogos_v6", "biblioteca_jogos_v5", "biblioteca_jogos_v4", "biblioteca_jogos_v3", "biblioteca_jogos_v2"];
+  const STORAGE_KEY = "biblioteca_jogos_v9";
+  const LEGACY_KEYS = ["biblioteca_jogos_v8", "biblioteca_jogos_v7", "biblioteca_jogos_v6", "biblioteca_jogos_v5", "biblioteca_jogos_v4", "biblioteca_jogos_v3", "biblioteca_jogos_v2"];
   const SETTINGS_KEY = "biblioteca_jogos_settings_v1";
   const FAILED_KEY = "biblioteca_jogos_failed_covers";
   const API_KEY_STORAGE = "rawg_api_key";
@@ -900,8 +927,10 @@
   function switchTab(tab) {
     currentTab = tab;
     document.getElementById("tabQueue").classList.toggle("active", tab === "queue");
+    document.getElementById("tabLibrary").classList.toggle("active", tab === "library");
     document.getElementById("tabStats").classList.toggle("active", tab === "stats");
     document.getElementById("viewQueue").style.display = tab === "queue" ? "block" : "none";
+    document.getElementById("viewLibrary").style.display = tab === "library" ? "block" : "none";
     document.getElementById("viewStats").style.display = tab === "stats" ? "block" : "none";
     render();
   }
@@ -942,7 +971,6 @@
     render();
   }
 
-  // Modal de troca rápida de capa
   function openCoverModal(id) {
     const g = games.find(x => x.id === id);
     if (!g) return;
@@ -1052,6 +1080,20 @@
     const idVal = document.getElementById("editId").value;
     const title = document.getElementById("gTitle").value.trim();
     if (!title) return alert("Informe o nome do jogo.");
+
+    const normalizedNew = normalizeText(title);
+    if (!idVal) {
+      const existingDup = games.find(g => normalizeText(g.title) === normalizedNew);
+      if (existingDup) {
+        const goEdit = confirm(`"${existingDup.title}" já está na biblioteca. Deseja editar o existente em vez de duplicar?`);
+        if (goEdit) {
+          closeGameModal();
+          openGameModal(existingDup.id);
+        }
+        return;
+      }
+    }
+
     const existing = idVal ? games.find(x => x.id === Number(idVal)) : null;
     const obj = {
       id: idVal ? Number(idVal) : Date.now(),
@@ -1094,19 +1136,25 @@
         const genre = (it.genres && it.genres[0]) ? it.genres[0].name : "Ação";
         const year = it.released ? it.released.slice(0, 4) : "—";
         const img = it.background_image || "";
+        const existingDup = games.find(g => normalizeText(g.title) === normalizeText(it.name));
         div.innerHTML = `
           <img src="${escapeHtml(img)}" onerror="this.style.visibility='hidden'" />
           <div>
-            <div class="t">${escapeHtml(it.name)}</div>
+            <div class="t">${escapeHtml(it.name)}${existingDup ? " <span style='color:#fbbf24;'>(Já na biblioteca)</span>" : ""}</div>
             <div class="m">${year} • ${escapeHtml(genre)} • ★ ${it.metacritic || "N/A"}</div>
           </div>
         `;
         div.onclick = () => {
+          box.style.display = "none";
+          if (existingDup) {
+            closeGameModal();
+            openGameModal(existingDup.id);
+            return;
+          }
           document.getElementById("gTitle").value = it.name;
           document.getElementById("gGenre").value = genre;
           document.getElementById("gScore").value = it.metacritic || "";
           document.getElementById("gCover").value = img;
-          box.style.display = "none";
         };
         box.appendChild(div);
       });
@@ -1180,6 +1228,52 @@
     }
   }
 
+  function renderCard(g, index, showRank = true) {
+    const pace = getPace(g.hours);
+    const isPlaying = g.status === "Jogando";
+    return `
+      <article class="card ${isPlaying ? "is-playing" : ""} ${g.pinned && showRank ? "is-pinned" : ""}">
+        <div class="card-top">
+          <div class="badges-left">
+            ${showRank ? `<span class="rank-badge">#${index + 1}</span>` : ""}
+            <span class="tier-badge ${tierClass(g.tier)}">${escapeHtml(g.tier)}</span>
+            ${g.pinned && showRank ? `<span class="pin-badge">📌 FIXADO</span>` : ""}
+            <span class="status-badge st-${escapeHtml(g.status)}">${escapeHtml(g.status)}</span>
+          </div>
+          <span class="pace-pill pace-${pace}" title="Toque para editar horas" onclick="quickEditHours(${g.id})">
+            ${pace} • ${g.hours}h${g.hoursLocked ? " 🔒" : ""}
+          </span>
+        </div>
+
+        <div class="card-main">
+          ${g.cover ? `<img class="cover-thumb" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+          <div class="card-info">
+            <div class="card-title">${escapeHtml(g.title)}</div>
+            <div class="card-sub">${escapeHtml(g.genre)}${g.score ? ` • <span class="star">★ ${g.score}</span>` : ""}</div>
+            <span class="plat-tag">${escapeHtml(g.platform || "Outro")}</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <div class="act-left">
+            ${isPlaying
+              ? `<button class="btn-act btn-pause" onclick="setStatus(${g.id}, 'Pausado')">Pausar</button>`
+              : `<button class="btn-act btn-play" onclick="setStatus(${g.id}, 'Jogando')">Jogando</button>`}
+            ${g.status !== "Zerado"
+              ? `<button class="btn-act btn-done" onclick="setStatus(${g.id}, 'Zerado')">✓ Zerado</button>`
+              : `<button class="btn-act btn-pause" onclick="setStatus(${g.id}, 'Fila')">Voltar</button>`}
+          </div>
+          <div class="act-right">
+            <button class="btn-small-icon ${g.pinned ? "pinned" : ""}" title="Fixar na fila" onclick="togglePin(${g.id})">📌</button>
+            <button class="btn-small-icon" title="Trocar capa" onclick="openCoverModal(${g.id})">🖼️</button>
+            <button class="btn-small-icon" title="Editar" onclick="openGameModal(${g.id})">✎</button>
+            <button class="btn-small-icon del" title="Excluir" onclick="deleteGame(${g.id})">🗑</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
   function renderStats() {
     const total = games.length;
     const zerados = games.filter(g => g.status === "Zerado").length;
@@ -1245,69 +1339,38 @@
       return;
     }
 
-    const q = normalizeText(document.getElementById("searchInput").value || "");
-    const sf = document.getElementById("statusFilter").value;
+    if (currentTab === "library") {
+      const q = normalizeText(document.getElementById("libSearchInput").value || "");
+      const sf = document.getElementById("libStatusFilter").value;
+      const plf = document.getElementById("libPlatformFilter").value;
+
+      const sortedLib = [...games].sort((a, b) => a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" }));
+      const filtered = sortedLib.filter(g => {
+        if (sf !== "ALL" && g.status !== sf) return false;
+        if (plf !== "ALL" && (g.platform || "Outro") !== plf) return false;
+        if (q && !normalizeText(g.title).includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("libraryCountPill").textContent = `${filtered.length} de ${games.length} jogos (A–Z)`;
+      document.getElementById("libraryList").innerHTML = filtered.map((g, i) => renderCard(g, i, false)).join("");
+      return;
+    }
+
+    const q = normalizeText(document.getElementById("queueSearchInput").value || "");
     const pf = document.getElementById("paceFilter").value;
-    const plf = document.getElementById("platformFilter").value;
+    const plf = document.getElementById("queuePlatformFilter").value;
 
-    const activeCount = games.filter(g => g.status === "Fila" || g.status === "Jogando").length;
-    document.getElementById("queueCountPill").textContent = `${activeCount} jogos na fila`;
-
-    const list = games.filter(g => {
-      if (sf === "ACTIVE" && !(g.status === "Fila" || g.status === "Jogando")) return false;
-      if (sf !== "ACTIVE" && sf !== "ALL" && g.status !== sf) return false;
+    const queueBase = games.filter(g => g.status === "Jogando" || g.status === "Fila");
+    const filteredQueue = queueBase.filter(g => {
       if (pf !== "ALL" && getPace(g.hours) !== pf) return false;
       if (plf !== "ALL" && (g.platform || "Outro") !== plf) return false;
       if (q && !normalizeText(g.title).includes(q)) return false;
       return true;
     });
 
-    const container = document.getElementById("gamesList");
-    container.innerHTML = list.map((g, i) => {
-      const pace = getPace(g.hours);
-      const isPlaying = g.status === "Jogando";
-      return `
-        <article class="card ${isPlaying ? "is-playing" : ""} ${g.pinned ? "is-pinned" : ""}">
-          <div class="card-top">
-            <div class="badges-left">
-              <span class="rank-badge">#${i + 1}</span>
-              <span class="tier-badge ${tierClass(g.tier)}">${escapeHtml(g.tier)}</span>
-              ${g.pinned ? `<span class="pin-badge">📌 FIXADO</span>` : ""}
-              ${g.status !== "Fila" ? `<span class="status-badge st-${escapeHtml(g.status)}">${escapeHtml(g.status)}</span>` : ""}
-            </div>
-            <span class="pace-pill pace-${pace}" title="Toque para editar horas" onclick="quickEditHours(${g.id})">
-              ${pace} • ${g.hours}h${g.hoursLocked ? " 🔒" : ""}
-            </span>
-          </div>
-
-          <div class="card-main">
-            ${g.cover ? `<img class="cover-thumb" src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}" loading="lazy" onerror="this.style.display='none'" />` : ""}
-            <div class="card-info">
-              <div class="card-title">${escapeHtml(g.title)}</div>
-              <div class="card-sub">${escapeHtml(g.genre)}${g.score ? ` • <span class="star">★ ${g.score}</span>` : ""}</div>
-              <span class="plat-tag">${escapeHtml(g.platform || "Outro")}</span>
-            </div>
-          </div>
-
-          <div class="card-actions">
-            <div class="act-left">
-              ${isPlaying
-                ? `<button class="btn-act btn-pause" onclick="setStatus(${g.id}, 'Pausado')">Pausar</button>`
-                : `<button class="btn-act btn-play" onclick="setStatus(${g.id}, 'Jogando')">Jogando</button>`}
-              ${g.status !== "Zerado"
-                ? `<button class="btn-act btn-done" onclick="setStatus(${g.id}, 'Zerado')">✓ Zerado</button>`
-                : `<button class="btn-act btn-pause" onclick="setStatus(${g.id}, 'Fila')">Voltar</button>`}
-            </div>
-            <div class="act-right">
-              <button class="btn-small-icon ${g.pinned ? "pinned" : ""}" title="Fixar no topo" onclick="togglePin(${g.id})">📌</button>
-              <button class="btn-small-icon" title="Trocar capa" onclick="openCoverModal(${g.id})">🖼️</button>
-              <button class="btn-small-icon" title="Editar" onclick="openGameModal(${g.id})">✎</button>
-              <button class="btn-small-icon del" title="Excluir" onclick="deleteGame(${g.id})">🗑</button>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join("");
+    document.getElementById("queueCountPill").textContent = `${queueBase.length} jogos ativos na fila`;
+    document.getElementById("queueList").innerHTML = filteredQueue.map((g, i) => renderCard(g, i, true)).join("");
   }
 
   function exportJSON() {
@@ -1342,13 +1405,13 @@
         pinned: !!g.pinned
       }));
 
-      const replaceAll = confirm(
+      const mergeMode = confirm(
         `O backup tem ${clean.length} jogo(s).\n\n` +
         `OK = MESCLAR (mantém seus jogos atuais e adiciona/atualiza os do backup).\n` +
         `Cancelar = SUBSTITUIR tudo.`
       );
 
-      if (replaceAll) {
+      if (mergeMode) {
         const byName = new Map(games.map(g => [normalizeText(g.title), g]));
         clean.forEach(item => {
           const k = normalizeText(item.title);
